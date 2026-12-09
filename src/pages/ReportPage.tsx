@@ -4,6 +4,7 @@ import { useApp } from '../lib/AppData';
 import { addDays, dayKey, formatDate, parseDayKey } from '../lib/dates';
 import { fmt1, lastDays, summarize, type Range } from '../lib/stats';
 import { attacksCsv, downloadBlob, shareOrDownload } from '../lib/exporters';
+import { SectionTitle } from '../components/SectionTitle';
 import { TopBar } from '../components/TopBar';
 import { Icon } from '../components/Icon';
 
@@ -63,7 +64,7 @@ export function ReportPage() {
       )}
 
       <section className="card stack">
-        <h2>Periodo</h2>
+        <SectionTitle emoji="🗓️" tone="sky" title="Periodo" />
         <div className="chips">
           {PRESETS.map((p) => (
             <button key={p.days} className="chip" aria-pressed={preset === p.days} onClick={() => setPreset(p.days)}>

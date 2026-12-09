@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useApp } from '../lib/AppData';
 import { addDays, dayKey, formatDateLong, parseDayKey } from '../lib/dates';
+import { SectionTitle } from '../components/SectionTitle';
 import { TopBar } from '../components/TopBar';
 import { Icon } from '../components/Icon';
 import type { DayLog } from '../lib/types';
@@ -87,7 +88,7 @@ export function DayLogPage() {
       <p className="small muted">Se guarda automáticamente. Rellena solo lo que quieras.</p>
 
       <section className="card stack">
-        <h2>😴 Sueño (la noche anterior)</h2>
+        <SectionTitle emoji="😴" tone="lavender" title="Sueño" subtitle="La noche anterior" />
         <div className="chips">
           {[4, 5, 6, 7, 8, 9, 10].map((h) => (
             <button key={h} className="chip" aria-pressed={d.sleepHours === h} onClick={() => set({ sleepHours: d.sleepHours === h ? null : h })}>
@@ -100,7 +101,7 @@ export function DayLogPage() {
       </section>
 
       <section className="card stack">
-        <h2>😣 Estrés / nervios</h2>
+        <SectionTitle emoji="😣" tone="peach" title="Estrés / nervios" />
         <Scale value={d.stress} onChange={(v) => set({ stress: v })} icons={STRESS} label="Nivel de estrés" />
         <div className="row small muted">
           <span>Tranquila</span>
@@ -110,7 +111,7 @@ export function DayLogPage() {
       </section>
 
       <section className="card stack">
-        <h2>🚰 Agua y café</h2>
+        <SectionTitle emoji="💧" tone="sky" title="Agua y café" />
         <span className="small muted">Vasos de agua</span>
         <Stepper value={d.water} onChange={(v) => set({ water: v })} unit="vasos" />
         <span className="small muted">Cafés / bebidas con cafeína</span>
@@ -118,7 +119,7 @@ export function DayLogPage() {
       </section>
 
       <section className="card stack">
-        <h2>Otros</h2>
+        <SectionTitle emoji="🗒️" tone="mint" title="Otros" />
         {settings.trackPeriod && (
           <label className="switch">
             <input type="checkbox" checked={!!d.period} onChange={(e) => set({ period: e.target.checked })} />

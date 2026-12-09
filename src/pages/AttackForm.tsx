@@ -23,6 +23,7 @@ import { ChipSelect } from '../components/ChipSelect';
 import { HeadMap } from '../components/HeadMap';
 import { IntensityPicker } from '../components/Intensity';
 import { Icon } from '../components/Icon';
+import { SectionTitle } from '../components/SectionTitle';
 
 const STEPS = ['Cuándo', 'Intensidad', 'Dónde', 'Síntomas', 'Causas', 'Medicación', 'Alivio', 'Notas'];
 
@@ -153,7 +154,7 @@ export function AttackForm() {
 
       {step === 1 && (
         <section className="card stack">
-          <h2>¿Cuánto te duele (o dolió) como máximo?</h2>
+          <SectionTitle emoji="🌡️" tone="peach" title="¿Cuánto te duele (o dolió) como máximo?" />
           <IntensityPicker value={a.intensity} onChange={(n) => set({ intensity: n })} />
         </section>
       )}
@@ -161,7 +162,7 @@ export function AttackForm() {
       {step === 2 && (
         <>
           <section className="card stack">
-            <h2>¿Dónde duele?</h2>
+            <SectionTitle emoji="🎯" tone="rose" title="¿Dónde duele?" />
             <HeadMap value={a.locations} onChange={(v) => set({ locations: v })} />
             {a.locations.length > 0 && (
               <p className="small">
@@ -170,7 +171,7 @@ export function AttackForm() {
             )}
           </section>
           <section className="card stack">
-            <h2>¿Cómo es el dolor?</h2>
+            <SectionTitle emoji="⚡" tone="butter" title="¿Cómo es el dolor?" />
             <ChipSelect options={PAIN_TYPES} value={a.painTypes} onChange={(v) => set({ painTypes: v })} />
           </section>
         </>
@@ -179,7 +180,7 @@ export function AttackForm() {
       {step === 3 && (
         <>
           <section className="card stack">
-            <h2>¿Qué otros síntomas tienes?</h2>
+            <SectionTitle emoji="🤢" tone="mint" title="¿Qué otros síntomas tienes?" />
             <ChipSelect
               options={visible(SYMPTOMS, 'symptom')}
               value={a.symptoms}
@@ -191,7 +192,7 @@ export function AttackForm() {
             />
           </section>
           <section className="card stack">
-            <h2>¿Hubo aura?</h2>
+            <SectionTitle emoji="✨" tone="sky" title="¿Hubo aura?" />
             <p className="small muted">Síntomas que a veces aparecen antes o durante el dolor (suelen durar 5–60 min).</p>
             <ChipSelect options={AURA_TYPES} value={a.aura} onChange={(v) => set({ aura: v })} />
           </section>
@@ -205,7 +206,7 @@ export function AttackForm() {
       {step === 6 && (
         <>
           <section className="card stack">
-            <h2>¿Qué te ayudó a aliviarlo?</h2>
+            <SectionTitle emoji="🌿" tone="mint" title="¿Qué te ayudó a aliviarlo?" />
             <ChipSelect
               options={visible(RELIEFS, 'relief')}
               value={a.reliefs}
@@ -217,7 +218,7 @@ export function AttackForm() {
             />
           </section>
           <section className="card stack">
-            <h2>¿Cuánto te afectó en el día?</h2>
+            <SectionTitle emoji="🏠" tone="peach" title="¿Cuánto te afectó en el día?" />
             <div className="chips">
               {IMPACTS.map((i) => (
                 <button
@@ -241,7 +242,7 @@ export function AttackForm() {
       {step === 7 && (
         <>
           <section className="card stack">
-            <h2>Notas</h2>
+            <SectionTitle emoji="📝" tone="butter" title="Notas" />
             <textarea
               value={a.notes}
               placeholder="Cualquier detalle que quieras contar al médico: qué estabas haciendo, comidas, cómo te encontrabas…"
@@ -299,7 +300,7 @@ function StepWhen({ a, set, endError }: { a: Attack; set: SetFn; endError: strin
   return (
     <>
       <section className="card stack">
-        <h2>¿Qué tipo de dolor es?</h2>
+        <SectionTitle emoji="🤕" tone="lavender" title="¿Qué tipo de dolor es?" />
         <div className="seg" role="group">
           {ATTACK_KINDS.map((k) => (
             <button key={k.id} aria-pressed={a.kind === k.id} onClick={() => set({ kind: k.id })}>
@@ -310,8 +311,9 @@ function StepWhen({ a, set, endError }: { a: Attack; set: SetFn; endError: strin
         <p className="small muted">{ATTACK_KINDS.find((k) => k.id === a.kind)?.hint}</p>
       </section>
       <section className="card stack">
+        <SectionTitle emoji="⏰" tone="sky" title="¿Cuándo empezó?" />
         <label className="field">
-          ¿Cuándo empezó?
+          <span className="hint">Fecha y hora de inicio</span>
           <input
             type="datetime-local"
             value={toLocalInput(a.startedAt)}
@@ -351,7 +353,7 @@ function StepWhen({ a, set, endError }: { a: Attack; set: SetFn; endError: strin
         )}
       </section>
       <section className="card stack">
-        <h2>¿Dónde estabas?</h2>
+        <SectionTitle emoji="📍" tone="sky" title="¿Dónde estabas?" />
         <ChipSelect options={PLACES} single value={a.place ? [a.place] : []} onChange={(v) => set({ place: v[0] })} />
       </section>
     </>
@@ -387,7 +389,7 @@ function StepTriggers({
 
   return (
     <section className="card stack">
-      <h2>¿Qué pudo provocarlo?</h2>
+      <SectionTitle emoji="🔍" tone="butter" title="¿Qué pudo provocarlo?" />
       <p className="small muted">Marca todo lo que creas que ha podido influir. No hace falta estar segura.</p>
       {pending.length > 0 && (
         <div className="card soft stack" style={{ padding: 12 }}>
@@ -458,7 +460,7 @@ function StepMeds({ a, set }: { a: Attack; set: SetFn }) {
     <>
       {a.meds.length > 0 && (
         <section className="card stack">
-          <h2>Medicación tomada</h2>
+          <SectionTitle emoji="💊" tone="lavender" title="Medicación tomada" />
           {a.meds.map((m, i) => (
             <div className="med-row" key={i}>
               <div className="med-head">
@@ -499,7 +501,7 @@ function StepMeds({ a, set }: { a: Attack; set: SetFn }) {
         </section>
       )}
       <section className="card stack">
-        <h2>{a.meds.length ? 'Añadir otra' : '¿Has tomado algo?'}</h2>
+        <SectionTitle emoji={a.meds.length ? '➕' : '💊'} tone="lavender" title={a.meds.length ? 'Añadir otra' : '¿Has tomado algo?'} />
         <p className="small muted">Toca el medicamento para añadirlo. Puedes añadir el mismo varias veces si repetiste la toma.</p>
         <div className="chips">
           {meds.map((m) => (

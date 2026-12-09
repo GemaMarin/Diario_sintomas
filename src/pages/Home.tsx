@@ -5,7 +5,8 @@ import { dayKey, formatDateLong, formatDuration, formatTime, minutesBetween, sta
 import { fmt1, lastDays, summarize } from '../lib/stats';
 import { AttackItem } from '../components/AttackItem';
 import { Icon } from '../components/Icon';
-import { intensityWord } from '../components/Intensity';
+import { intensityWord, PainFace } from '../components/Intensity';
+import { SectionTitle } from '../components/SectionTitle';
 import type { DayLog } from '../lib/types';
 
 function useNow(intervalMs = 30000) {
@@ -89,7 +90,7 @@ export function Home() {
       ) : (
         <button className="hero-btn" onClick={startNow}>
           <span className="hero-icon">
-            <Icon name="neurology" size={36} />
+            <PainFace level={7} size={62} />
           </span>
           <span className="hero-text">
             <strong>Tengo migraña ahora</strong>
@@ -103,21 +104,29 @@ export function Home() {
       </Link>
 
       {daysFree != null && daysFree > 0 && (
-        <div className="card soft row" style={{ gap: 16 }}>
-          <span style={{ fontSize: '2.25rem', lineHeight: 1 }}>{daysFree}</span>
-          <span>{daysFree === 1 ? 'día' : 'días'} sin migraña. ¡Sigue así! 💜</span>
+        <div className="card row tone-mint" style={{ gap: 16, boxShadow: 'none' }}>
+          <span className="bubble" style={{ background: 'rgba(255,255,255,.55)', fontSize: '1.75rem' }} aria-hidden>
+            🌸
+          </span>
+          <span>
+            <span style={{ fontSize: '2rem', lineHeight: 1, fontWeight: 600 }}>{daysFree}</span>{' '}
+            {daysFree === 1 ? 'día' : 'días'} sin migraña. ¡Sigue así!
+          </span>
         </div>
       )}
 
       <section className="card stack">
-        <div className="row">
-          <Icon name="bedtime" />
-          <h2 style={{ margin: 0 }}>Registro de hoy</h2>
-          <span className="spacer" />
-          <Link to={`/dia/${today}`} className="btn ghost">
-            Completar
-          </Link>
-        </div>
+        <SectionTitle
+          emoji="🌙"
+          tone="lavender"
+          title="Registro de hoy"
+          subtitle="Ayuda a encontrar qué te provoca las migrañas"
+          right={
+            <Link to={`/dia/${today}`} className="btn ghost">
+              Más
+            </Link>
+          }
+        />
         <div className="stack" style={{ gap: 8 }}>
           <span className="small muted">¿Cuántas horas dormiste anoche?</span>
           <div className="chips">
@@ -145,14 +154,17 @@ export function Home() {
         <h2>Últimos 30 días</h2>
         <div className="tiles">
           <div className="tile">
+            <span className="tile-emoji tone-rose" aria-hidden>🤕</span>
             <div className="label">Días con dolor</div>
             <div className="value">{s30.headacheDays}</div>
           </div>
           <div className="tile">
+            <span className="tile-emoji tone-lavender" aria-hidden>💊</span>
             <div className="label">Días con medicación</div>
             <div className="value">{s30.medDays}</div>
           </div>
           <div className="tile">
+            <span className="tile-emoji tone-peach" aria-hidden>📋</span>
             <div className="label">Episodios</div>
             <div className="value">{s30.count}</div>
             <div className="sub">Intensidad media {fmt1(s30.avgIntensity)}</div>
@@ -180,7 +192,11 @@ export function Home() {
           )}
         </div>
         {attacks.length === 0 ? (
-          <p className="muted">Todavía no hay episodios. Cuando tengas una migraña, pulsa el botón de arriba.</p>
+          <div className="card empty-state">
+            <span className="big-emoji" aria-hidden>🌿</span>
+            <b>Todavía no hay episodios</b>
+            <p className="muted small">Cuando tengas una migraña, pulsa el botón morado de arriba. Solo hace falta un toque.</p>
+          </div>
         ) : (
           attacks.slice(0, 4).map((a) => <AttackItem key={a.id} a={a} />)
         )}

@@ -14,6 +14,8 @@ import {
   summarize,
 } from '../lib/stats';
 import { ColumnChart, HBarList } from '../components/Charts';
+import { HeadHeatmap } from '../components/HeadMap';
+import { SectionTitle } from '../components/SectionTitle';
 import { TopBar } from '../components/TopBar';
 import { Icon } from '../components/Icon';
 
@@ -106,7 +108,7 @@ export function StatsPage() {
       )}
 
       <section className="card">
-        <h2>Días con dolor por mes</h2>
+        <SectionTitle emoji="📅" tone="lavender" title="Días con dolor por mes" />
         <p className="small muted" style={{ marginBottom: 8 }}>
           Últimos 12 meses
         </p>
@@ -118,12 +120,12 @@ export function StatsPage() {
       </section>
 
       <section className="card">
-        <h2>Posibles desencadenantes</h2>
+        <SectionTitle emoji="🔍" tone="butter" title="Posibles desencadenantes" />
         <HBarList data={toData(countValues(list, 'triggers', 'trigger'))} total={list.length} empty="Aún no has marcado desencadenantes." />
       </section>
 
       <section className="card">
-        <h2>Medicación: ¿funciona?</h2>
+        <SectionTitle emoji="💊" tone="lavender" title="Medicación: ¿funciona?" />
         {meds.length === 0 ? (
           <p className="muted small">Sin medicación registrada en este periodo.</p>
         ) : (
@@ -152,27 +154,31 @@ export function StatsPage() {
       </section>
 
       <section className="card">
-        <h2>Síntomas</h2>
+        <SectionTitle emoji="🤢" tone="mint" title="Síntomas" />
         <HBarList data={toData(countValues(list, 'symptoms', 'symptom'))} total={list.length} />
       </section>
 
       <section className="card">
-        <h2>Dónde duele</h2>
-        <HBarList data={toData(countValues(list, 'locations', 'zone'))} total={list.length} />
+        <SectionTitle emoji="🎯" tone="rose" title="Dónde duele" subtitle="Cuanto más rojo, más veces te ha dolido ahí" />
+        <HeadHeatmap counts={new Map(countValues(list, 'locations', 'zone').map((r) => [r.id, r.count]))} />
+        <details className="table-view">
+          <summary>Ver como lista</summary>
+          <HBarList data={toData(countValues(list, 'locations', 'zone'))} total={list.length} />
+        </details>
       </section>
 
       <section className="card">
-        <h2>Qué ayuda</h2>
+        <SectionTitle emoji="🌿" tone="mint" title="Qué ayuda" />
         <HBarList data={toData(countValues(list, 'reliefs', 'relief'))} total={list.length} />
       </section>
 
       <section className="card">
-        <h2>¿A qué hora empiezan?</h2>
+        <SectionTitle emoji="🕒" tone="sky" title="¿A qué hora empiezan?" />
         <HBarList data={byDayPart(list).map((d) => ({ label: d.label, value: d.count }))} total={list.length} />
       </section>
 
       <section className="card">
-        <h2>Por día de la semana</h2>
+        <SectionTitle emoji="🗓️" tone="peach" title="Por día de la semana" />
         <ColumnChart
           caption="Episodios por día de la semana"
           unit="episodios"
@@ -181,7 +187,7 @@ export function StatsPage() {
       </section>
 
       <section className="card stack">
-        <h2>Sueño, ciclo y tiempo</h2>
+        <SectionTitle emoji="🌙" tone="lavender" title="Sueño, ciclo y tiempo" />
         {sleep.attackDaysWithData > 0 ? (
           <p>
             😴 Antes de una migraña dormiste de media <b>{fmt1(sleep.avgSleepBeforeAttack)} h</b>

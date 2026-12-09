@@ -4,8 +4,11 @@ import { effectLabel, impactLabel, kindLabel, labelOf, type ListKey } from '../l
 import { formatDateLong, formatDateTime, formatDuration, formatTime, minutesBetween } from '../lib/dates';
 import { intensityClass, intensityWord } from '../components/Intensity';
 import { TopBar } from '../components/TopBar';
+import { SectionTitle } from '../components/SectionTitle';
 import { Icon } from '../components/Icon';
 import { useConfirm } from '../components/Confirm';
+import { HeadMini } from '../components/HeadMap';
+import { PainFace } from '../components/Intensity';
 import type { Attack } from '../lib/types';
 
 export function AttackDetail() {
@@ -48,7 +51,7 @@ export function AttackDetail() {
   const edit = (paso: number) => nav(`/episodio/${a.id}/editar?paso=${paso}`, { state: { attack: a } });
 
   const rows: { label: string; value: string; paso: number }[] = [
-    { label: 'Dónde duele', value: list('zone', a.locations), paso: 2 },
+    ...(a.locations.length ? [] : [{ label: 'Dónde duele', value: '—', paso: 2 }]),
     { label: 'Tipo de dolor', value: list('pain', a.painTypes), paso: 2 },
     { label: 'Síntomas', value: list('symptom', a.symptoms), paso: 3 },
     { label: 'Aura', value: list('aura', a.aura), paso: 3 },
@@ -71,16 +74,10 @@ export function AttackDetail() {
       <TopBar title={formatDateLong(a.startedAt)} back />
 
       <section className="card row" style={{ gap: 16 }}>
-        <div
-          className={intensityClass(a.intensity)}
-          style={{ width: 64, height: 64, borderRadius: 16, display: 'grid', placeItems: 'center', fontSize: '1.75rem', flexShrink: 0 }}
-          aria-label={`Intensidad ${a.intensity}`}
-        >
-          {a.intensity}
-        </div>
+        <PainFace level={a.intensity} size={72} />
         <div>
           <div style={{ fontWeight: 500, fontSize: '1.125rem' }}>
-            {kindLabel(a.kind)} · {intensityWord(a.intensity)}
+            {kindLabel(a.kind)} · <span className={`int-pill ${intensityClass(a.intensity)}`}>{a.intensity}</span> {intensityWord(a.intensity)}
           </div>
           <div className="muted">
             {formatTime(a.startedAt)} –{' '}
@@ -92,6 +89,13 @@ export function AttackDetail() {
       {!a.endedAt && (
         <button className="btn primary big block" onClick={end}>
           <Icon name="checkCircle" /> Ya se me ha pasado
+        </button>
+      )}
+
+      {a.locations.length > 0 && (
+        <button className="card" style={{ border: 0, cursor: 'pointer', textAlign: 'left', color: 'inherit' }} onClick={() => edit(2)} aria-label="Cambiar dónde duele">
+          <SectionTitle emoji="🎯" tone="rose" title="Dónde duele" subtitle={list('zone', a.locations)} />
+          <HeadMini zones={a.locations} />
         </button>
       )}
 

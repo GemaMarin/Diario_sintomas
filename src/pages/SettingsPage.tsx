@@ -3,6 +3,7 @@ import { useApp } from '../lib/AppData';
 import { MED_KIND_LABEL, RELIEFS, SYMPTOMS, TRIGGERS, type Option } from '../lib/catalog';
 import { dayKey } from '../lib/dates';
 import { attacksCsv, downloadBlob, makeBackup, parseBackup } from '../lib/exporters';
+import { SectionTitle } from '../components/SectionTitle';
 import { TopBar } from '../components/TopBar';
 import { Icon } from '../components/Icon';
 import { useConfirm } from '../components/Confirm';
@@ -71,7 +72,7 @@ export function SettingsPage() {
       <TopBar title="Ajustes" />
 
       <section className="card stack">
-        <h2>Mis datos</h2>
+        <SectionTitle emoji="👤" tone="lavender" title="Mis datos" />
         <TextSetting label="Nombre (aparece en el informe)" value={settings.patientName} onSave={(v) => updateSettings({ patientName: v })} />
         <TextSetting label="Año de nacimiento" value={settings.birthYear ?? ''} onSave={(v) => updateSettings({ birthYear: v })} placeholder="Opcional" />
         <TextSetting label="Médico/a o neurólogo/a" value={settings.doctorName ?? ''} onSave={(v) => updateSettings({ doctorName: v })} placeholder="Opcional" />
@@ -80,7 +81,7 @@ export function SettingsPage() {
       <MedsEditor />
 
       <section className="card stack">
-        <h2>Preferencias</h2>
+        <SectionTitle emoji="🎨" tone="peach" title="Preferencias" />
         <div className="stack" style={{ gap: 6 }}>
           <span className="small muted">Tamaño de la letra</span>
           <div className="seg" role="group">
@@ -109,7 +110,7 @@ export function SettingsPage() {
       <ListEditor title="Qué ayuda" listKey="relief" defaults={RELIEFS} custom={settings.customReliefs} field="customReliefs" />
 
       <section className="card stack">
-        <h2>Copia de seguridad</h2>
+        <SectionTitle emoji="☁️" tone="sky" title="Copia de seguridad" />
         <p className="small muted">
           {mode === 'cloud'
             ? 'Tus datos ya se guardan en la nube automáticamente. Puedes descargar además una copia en un archivo.'
@@ -129,7 +130,7 @@ export function SettingsPage() {
 
       {!standalone && (
         <section className="card stack">
-          <h2>Instalar en el móvil</h2>
+          <SectionTitle emoji="📲" tone="mint" title="Instalar en el móvil" />
           {canInstall ? (
             <button
               className="btn primary block"
@@ -151,7 +152,7 @@ export function SettingsPage() {
       )}
 
       <section className="card stack">
-        <h2>Cuenta</h2>
+        <SectionTitle emoji="🔐" tone="butter" title="Cuenta" />
         {mode === 'cloud' ? (
           <>
             <p className="small">
@@ -194,7 +195,7 @@ function MedsEditor() {
 
   return (
     <section className="card stack">
-      <h2>Mis medicamentos</h2>
+      <SectionTitle emoji="💊" tone="rose" title="Mis medicamentos" />
       <p className="small muted">
         Los que tomas habitualmente aparecerán los primeros al registrar. Indica también el tratamiento preventivo (si tienes) para que salga en
         el informe.
