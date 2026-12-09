@@ -1,0 +1,132 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useApp } from '../lib/AppData';
+import { addDays, dayKey, formatDate, parseDayKey } from '../lib/dates';
+import { fmt1, lastDays, summarize, type Range } from '../lib/stats';
+import { attacksCsv, downloadBlob, shareOrDownload } from '../lib/exporters';
+import { TopBar } from '../components/TopBar';
+
+const PRESETS = [
+  { days: 30, label: '1 mes' },
+  { days: 91, label: '3 meses' },
+  { days: 182, label: '6 meses' },
+  { days: 365, label: '1 año' },
+];
+
+export function ReportPage() {
+  const { attacks, days, settings, toast } = useApp();
+  const [preset, setPreset] = useState<number | 'custom'>(91);
+  const [from, setFrom] = useState(dayKey(addDays(new Date(), -90)));
+  const [to, setTo] = useState(dayKey(new Date()));
+  const [detail, setDetail] = useState(true);
+  const [notes, setNotes] = useState(true);
+  const [busy, setBusy] = useState(false);
+
+  const range: Range =
+    preset === 'custom' ? { from: parseDayKey(from), to: addDays(parseDayKey(to), 1) } : lastDays(preset);
+  const s = summarize(attacks, settings, range);
+
+  const make = async (share: boolean) => {
+    setBusy(true);
+    try {
+      // jsPDF se carga solo cuando hace falta.
+      const { buildReport, reportFileName } = await import('../lib/report');
+      const doc = buildReport({ attacks, days, settings, range, includeDetail: detail, includeNotes: notes });
+      const blob = doc.output('blob');
+      const name = reportFileName(settings, range);
+      if (share) await shareOrDownload(blob, name, 'Informe de migrañas');
+      else downloadBlob(blob, name);
+    } catch (e) {
+      console.error(e);
+      toast('No se pudo crear el PDF.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="stack">
+      <TopBar title="Informe para el médico" />
+      <p className="muted">
+        Genera un PDF con el resumen, la evolución, la medicación y el detalle de cada episodio para enseñarlo en la consulta o
+        enviarlo por WhatsApp o correo.
+      </p>
+
+      {!settings.patientName && (
+        <div className="banner">
+          Consejo: pon tu nombre en <Link to="/ajustes">Ajustes</Link> para que aparezca en el informe.
+        </div>
+      )}
+
+      <section className="card stack">
+        <h2>Periodo</h2>
+        <div className="chips">
+          {PRESETS.map((p) => (
+            <button key={p.days} className="chip" aria-pressed={preset === p.days} onClick={() => setPreset(p.days)}>
+              {p.label}
+            </button>
+          ))}
+          <button className="chip" aria-pressed={preset === 'custom'} onClick={() => setPreset('custom')}>
+            Elegir fechas
+          </button>
+        </div>
+        {preset === 'custom' && (
+          <div className="row">
+            <label className="field" style={{ flex: 1 }}>
+              <span className="hint">Desde</span>
+              <input type="date" value={from} max={to} onChange={(e) => e.target.value && setFrom(e.target.value)} />
+            </label>
+            <label className="field" style={{ flex: 1 }}>
+              <span className="hint">Hasta</span>
+              <input type="date" value={to} min={from} onChange={(e) => e.target.value && setTo(e.target.value)} />
+            </label>
+          </div>
+        )}
+        <p className="small muted">
+          {formatDate(range.from)} – {formatDate(addDays(range.to, -1))}
+        </p>
+        <label className="switch">
+          <input type="checkbox" checked={detail} onChange={(e) => setDetail(e.target.checked)} />
+          Incluir la lista detallada de episodios
+        </label>
+        {detail && (
+          <label className="switch">
+            <input type="checkbox" checked={notes} onChange={(e) => setNotes(e.target.checked)} />
+            Incluir mis notas
+          </label>
+        )}
+      </section>
+
+      <section className="card soft">
+        <h2>Vista previa</h2>
+        <dl className="kv">
+          <dt>Episodios</dt>
+          <dd>{s.count}</dd>
+          <dt>Días con dolor</dt>
+          <dd>
+            {s.headacheDays} ({fmt1(s.headacheDaysPerMonth)}/mes)
+          </dd>
+          <dt>Días con medicación</dt>
+          <dd>
+            {s.medDays} ({fmt1(s.medDaysPerMonth)}/mes)
+          </dd>
+          <dt>Intensidad media</dt>
+          <dd>{fmt1(s.avgIntensity)}</dd>
+        </dl>
+      </section>
+
+      <button className="btn primary big block" disabled={busy} onClick={() => make(true)}>
+        {busy ? 'Creando PDF…' : '📤 Crear y compartir PDF'}
+      </button>
+      <button className="btn block" disabled={busy} onClick={() => make(false)}>
+        ⬇️ Descargar PDF
+      </button>
+      <button
+        className="btn ghost block"
+        onClick={() => downloadBlob(attacksCsv(s.attacks), `migranas_${dayKey(range.from)}_${dayKey(addDays(range.to, -1))}.csv`)}
+      >
+        Exportar a Excel (CSV)
+      </button>
+    </div>
+  );
+}

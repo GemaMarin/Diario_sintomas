@@ -1,0 +1,179 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { emptyAttack, useApp } from '../lib/AppData';
+import { dayKey, formatDateLong, formatDuration, formatTime, minutesBetween, startOfDay } from '../lib/dates';
+import { fmt1, lastDays, summarize } from '../lib/stats';
+import { AttackItem } from '../components/AttackItem';
+import { intensityWord } from '../components/Intensity';
+import type { DayLog } from '../lib/types';
+
+function useNow(intervalMs = 30000) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(new Date()), intervalMs);
+    return () => window.clearInterval(t);
+  }, [intervalMs]);
+  return now;
+}
+
+export function Home() {
+  const { attacks, ongoing, settings, saveAttack, mode, days, saveDay, toast } = useApp();
+  const nav = useNavigate();
+  const now = useNow();
+  const s30 = summarize(attacks, settings, lastDays(30, now));
+  const today = dayKey(now);
+  const todayLog: DayLog = days.get(today) ?? { date: today };
+
+  const startNow = () => {
+    const a = emptyAttack(new Date());
+    saveAttack(a);
+    nav(`/episodio/${a.id}/editar?paso=1`, { state: { attack: a } });
+  };
+
+  const finish = () => {
+    if (!ongoing) return;
+    const now = new Date().toISOString();
+    const ended = { ...ongoing, endedAt: now, updatedAt: now };
+    saveAttack(ended);
+    toast('Apuntado el final de la migraña. ¿Qué tal fue?');
+    nav(`/episodio/${ongoing.id}/editar?paso=${ongoing.meds.length ? 5 : 6}`, { state: { attack: ended } });
+  };
+
+  const last = attacks.find((a) => a.endedAt) ?? attacks[0];
+  const daysFree = last && !ongoing ? Math.floor(minutesBetween(startOfDay(new Date(last.endedAt ?? last.startedAt)), startOfDay(now)) / 1440) : null;
+  const hour = now.getHours();
+  const greet = hour < 13 ? 'Buenos días' : hour < 21 ? 'Buenas tardes' : 'Buenas noches';
+
+  return (
+    <div className="stack">
+      <header className="topbar" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 2 }}>
+        <h1>
+          {greet}
+          {settings.patientName ? `, ${settings.patientName.split(' ')[0]}` : ''}
+        </h1>
+        <span className="muted">{formatDateLong(now)}</span>
+      </header>
+
+      {mode === 'local' && (
+        <div className="banner">
+          Modo de prueba: los datos se guardan solo en este dispositivo. Configura Firebase para tener copia en la nube.
+        </div>
+      )}
+
+      {ongoing ? (
+        <section className="ongoing stack" aria-live="polite">
+          <div>
+            <div style={{ fontSize: '.9rem', opacity: 0.9 }}>Migraña en curso</div>
+            <div style={{ fontSize: '1.6rem', fontWeight: 800 }}>{formatDuration(minutesBetween(ongoing.startedAt, now))}</div>
+            <div style={{ opacity: 0.9 }}>
+              Desde las {formatTime(ongoing.startedAt)} · Intensidad {ongoing.intensity} ({intensityWord(ongoing.intensity).toLowerCase()})
+              {ongoing.meds.length > 0 && ` · 💊 ${ongoing.meds.length}`}
+            </div>
+          </div>
+          <button className="btn primary big block" onClick={finish}>
+            ✅ Ya se me ha pasado
+          </button>
+          <div className="row">
+            <Link className="btn block" to={`/episodio/${ongoing.id}/editar?paso=5`}>
+              💊 Medicación
+            </Link>
+            <Link className="btn block" to={`/episodio/${ongoing.id}/editar?paso=0`}>
+              ✏️ Detalles
+            </Link>
+          </div>
+        </section>
+      ) : (
+        <button className="hero-btn" onClick={startNow}>
+          <span className="emoji" aria-hidden>
+            🤕
+          </span>
+          Tengo migraña ahora
+          <small>Se apunta la hora de inicio y luego añades los detalles</small>
+        </button>
+      )}
+
+      <Link className="btn block" to="/nuevo">
+        🗓️ Apuntar una migraña pasada
+      </Link>
+
+      {daysFree != null && daysFree > 0 && (
+        <div className="card soft center">
+          <b style={{ fontSize: '1.3rem' }}>{daysFree}</b> {daysFree === 1 ? 'día' : 'días'} sin migraña 💜
+        </div>
+      )}
+
+      <section className="card stack">
+        <div className="row">
+          <h2 style={{ margin: 0 }}>Registro de hoy</h2>
+          <span className="spacer" />
+          <Link to={`/dia/${today}`} className="small">
+            Completar ›
+          </Link>
+        </div>
+        <div className="stack" style={{ gap: 8 }}>
+          <span className="small muted">¿Cuántas horas dormiste anoche?</span>
+          <div className="chips">
+            {[4, 5, 6, 7, 8, 9].map((h) => (
+              <button
+                key={h}
+                className="chip"
+                aria-pressed={todayLog.sleepHours === h}
+                onClick={() => saveDay({ ...todayLog, sleepHours: todayLog.sleepHours === h ? null : h })}
+              >
+                {h === 4 ? '≤4' : h === 9 ? '9+' : h} h
+              </button>
+            ))}
+          </div>
+        </div>
+        {settings.trackPeriod && (
+          <label className="switch">
+            <input type="checkbox" checked={!!todayLog.period} onChange={(e) => saveDay({ ...todayLog, period: e.target.checked })} />
+            🩸 Tengo la regla hoy
+          </label>
+        )}
+      </section>
+
+      <section className="stack">
+        <h2>Últimos 30 días</h2>
+        <div className="tiles">
+          <div className="tile">
+            <div className="label">Días con dolor</div>
+            <div className="value">{s30.headacheDays}</div>
+          </div>
+          <div className="tile">
+            <div className="label">Días con medicación</div>
+            <div className="value">{s30.medDays}</div>
+          </div>
+          <div className="tile">
+            <div className="label">Episodios</div>
+            <div className="value">{s30.count}</div>
+            <div className="sub">Intensidad media {fmt1(s30.avgIntensity)}</div>
+          </div>
+        </div>
+        {s30.overuseWarning && (
+          <div className="card warn small">
+            ⚠️ <b>Mucha medicación para el dolor.</b> {s30.overuseWarning} Tomarla con tanta frecuencia puede empeorar los
+            dolores de cabeza; coméntalo con tu médico.
+          </div>
+        )}
+      </section>
+
+      <section className="stack">
+        <div className="row">
+          <h2>Últimos episodios</h2>
+          <span className="spacer" />
+          {attacks.length > 0 && (
+            <Link to="/calendario?vista=lista" className="small">
+              Ver todos ›
+            </Link>
+          )}
+        </div>
+        {attacks.length === 0 ? (
+          <p className="muted">Todavía no hay episodios. Cuando tengas una migraña, pulsa el botón de arriba.</p>
+        ) : (
+          attacks.slice(0, 4).map((a) => <AttackItem key={a.id} a={a} />)
+        )}
+      </section>
+    </div>
+  );
+}
