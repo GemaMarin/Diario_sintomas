@@ -15,6 +15,7 @@ import {
 } from '../lib/stats';
 import { ColumnChart, HBarList } from '../components/Charts';
 import { TopBar } from '../components/TopBar';
+import { Icon } from '../components/Icon';
 
 const PERIODS = [
   { days: 30, label: '30 días' },
@@ -86,15 +87,21 @@ export function StatsPage() {
       </div>
 
       {s.overuseWarning && (
-        <div className="card warn small">
-          ⚠️ <b>Uso frecuente de medicación para el dolor.</b> {s.overuseWarning} Por encima de estos niveles durante más de
-          3 meses puede aparecer cefalea por abuso de medicación. Coméntalo con tu médico.
+        <div className="card warn small callout">
+          <Icon name="warning" size={20} />
+          <span>
+            <b>Uso frecuente de medicación para el dolor.</b> {s.overuseWarning} Por encima de estos niveles durante más de
+            3 meses puede aparecer cefalea por abuso de medicación. Coméntalo con tu médico.
+          </span>
         </div>
       )}
       {s.chronicHint && (
-        <div className="card warn small">
-          ⚠️ Media de {fmt1(s.headacheDaysPerMonth)} días con dolor al mes. 15 o más días al mes de forma mantenida es motivo
-          para revisarlo con tu médico.
+        <div className="card warn small callout">
+          <Icon name="warning" size={20} />
+          <span>
+            Media de {fmt1(s.headacheDaysPerMonth)} días con dolor al mes. 15 o más días al mes de forma mantenida es motivo
+            para revisarlo con tu médico.
+          </span>
         </div>
       )}
 

@@ -4,12 +4,13 @@ import { formatDateLong, formatDuration, formatTime } from '../lib/dates';
 import { durationMinutes } from '../lib/stats';
 import type { Attack } from '../lib/types';
 import { intensityClass } from './Intensity';
+import { Icon } from './Icon';
 
 export function AttackItem({ a }: { a: Attack }) {
   const d = durationMinutes(a);
   const extra = [
     ...a.triggers.slice(0, 2).map((t) => labelOf('trigger', t)),
-    a.meds.length ? `💊 ${a.meds.map((m) => m.name).join(', ')}` : null,
+    a.meds.length ? a.meds.map((m) => m.name).join(', ') : null,
   ].filter(Boolean);
   return (
     <Link to={`/episodio/${a.id}`} className="attack-item">
@@ -23,7 +24,7 @@ export function AttackItem({ a }: { a: Attack }) {
         </div>
         {extra.length > 0 && <div className="sub">{extra.join(' · ')}</div>}
       </div>
-      <span aria-hidden className="muted">›</span>
+      <Icon name="chevronRight" className="trail" />
     </Link>
   );
 }

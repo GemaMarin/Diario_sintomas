@@ -4,6 +4,7 @@ import { emptyAttack, useApp } from '../lib/AppData';
 import { dayKey, formatDateLong, formatDuration, formatTime, minutesBetween, startOfDay } from '../lib/dates';
 import { fmt1, lastDays, summarize } from '../lib/stats';
 import { AttackItem } from '../components/AttackItem';
+import { Icon } from '../components/Icon';
 import { intensityWord } from '../components/Intensity';
 import type { DayLog } from '../lib/types';
 
@@ -56,58 +57,65 @@ export function Home() {
 
       {mode === 'local' && (
         <div className="banner">
-          Modo de prueba: los datos se guardan solo en este dispositivo. Configura Firebase para tener copia en la nube.
+          <Icon name="info" size={20} />
+          <span>Modo de prueba: los datos se guardan solo en este dispositivo. Configura Firebase para tener copia en la nube.</span>
         </div>
       )}
 
       {ongoing ? (
         <section className="ongoing stack" aria-live="polite">
           <div>
-            <div style={{ fontSize: '.9rem', opacity: 0.9 }}>Migraña en curso</div>
-            <div style={{ fontSize: '1.6rem', fontWeight: 800 }}>{formatDuration(minutesBetween(ongoing.startedAt, now))}</div>
-            <div style={{ opacity: 0.9 }}>
+            <div className="row section-label" style={{ color: 'inherit' }}>
+              <Icon name="schedule" size={20} /> Migraña en curso
+            </div>
+            <div className="big-time">{formatDuration(minutesBetween(ongoing.startedAt, now))}</div>
+            <div>
               Desde las {formatTime(ongoing.startedAt)} · Intensidad {ongoing.intensity} ({intensityWord(ongoing.intensity).toLowerCase()})
-              {ongoing.meds.length > 0 && ` · 💊 ${ongoing.meds.length}`}
+              {ongoing.meds.length > 0 && ` · ${ongoing.meds.length} ${ongoing.meds.length === 1 ? 'medicamento' : 'medicamentos'}`}
             </div>
           </div>
           <button className="btn primary big block" onClick={finish}>
-            ✅ Ya se me ha pasado
+            <Icon name="checkCircle" /> Ya se me ha pasado
           </button>
           <div className="row">
             <Link className="btn block" to={`/episodio/${ongoing.id}/editar?paso=5`}>
-              💊 Medicación
+              <Icon name="medication" size={20} /> Medicación
             </Link>
             <Link className="btn block" to={`/episodio/${ongoing.id}/editar?paso=0`}>
-              ✏️ Detalles
+              <Icon name="edit" size={20} /> Detalles
             </Link>
           </div>
         </section>
       ) : (
         <button className="hero-btn" onClick={startNow}>
-          <span className="emoji" aria-hidden>
-            🤕
+          <span className="hero-icon">
+            <Icon name="neurology" size={36} />
           </span>
-          Tengo migraña ahora
-          <small>Se apunta la hora de inicio y luego añades los detalles</small>
+          <span className="hero-text">
+            <strong>Tengo migraña ahora</strong>
+            <small>Se apunta la hora de inicio y luego añades los detalles</small>
+          </span>
         </button>
       )}
 
-      <Link className="btn block" to="/nuevo">
-        🗓️ Apuntar una migraña pasada
+      <Link className="btn tonal big block" to="/nuevo">
+        <Icon name="history" /> Apuntar una migraña pasada
       </Link>
 
       {daysFree != null && daysFree > 0 && (
-        <div className="card soft center">
-          <b style={{ fontSize: '1.3rem' }}>{daysFree}</b> {daysFree === 1 ? 'día' : 'días'} sin migraña 💜
+        <div className="card soft row" style={{ gap: 16 }}>
+          <span style={{ fontSize: '2.25rem', lineHeight: 1 }}>{daysFree}</span>
+          <span>{daysFree === 1 ? 'día' : 'días'} sin migraña. ¡Sigue así! 💜</span>
         </div>
       )}
 
       <section className="card stack">
         <div className="row">
+          <Icon name="bedtime" />
           <h2 style={{ margin: 0 }}>Registro de hoy</h2>
           <span className="spacer" />
-          <Link to={`/dia/${today}`} className="small">
-            Completar ›
+          <Link to={`/dia/${today}`} className="btn ghost">
+            Completar
           </Link>
         </div>
         <div className="stack" style={{ gap: 8 }}>
@@ -128,7 +136,7 @@ export function Home() {
         {settings.trackPeriod && (
           <label className="switch">
             <input type="checkbox" checked={!!todayLog.period} onChange={(e) => saveDay({ ...todayLog, period: e.target.checked })} />
-            🩸 Tengo la regla hoy
+            Tengo la regla hoy
           </label>
         )}
       </section>
@@ -151,9 +159,12 @@ export function Home() {
           </div>
         </div>
         {s30.overuseWarning && (
-          <div className="card warn small">
-            ⚠️ <b>Mucha medicación para el dolor.</b> {s30.overuseWarning} Tomarla con tanta frecuencia puede empeorar los
-            dolores de cabeza; coméntalo con tu médico.
+          <div className="card warn small callout">
+            <Icon name="warning" size={20} />
+            <span>
+              <b>Mucha medicación para el dolor.</b> {s30.overuseWarning} Tomarla con tanta frecuencia puede empeorar los
+              dolores de cabeza; coméntalo con tu médico.
+            </span>
           </div>
         )}
       </section>
@@ -163,8 +174,8 @@ export function Home() {
           <h2>Últimos episodios</h2>
           <span className="spacer" />
           {attacks.length > 0 && (
-            <Link to="/calendario?vista=lista" className="small">
-              Ver todos ›
+            <Link to="/calendario?vista=lista" className="btn ghost">
+              Ver todos
             </Link>
           )}
         </div>

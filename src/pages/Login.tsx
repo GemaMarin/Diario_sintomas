@@ -4,9 +4,7 @@ export function Login() {
   const { signIn } = useApp();
   return (
     <div className="login">
-      <div className="logo" aria-hidden>
-        🧠
-      </div>
+      <img className="logo" src={`${import.meta.env.BASE_URL}icon-192.png`} alt="" />
       <h1>Diario de Migrañas</h1>
       <p className="muted">
         Registra tus migrañas, lo que pudo provocarlas y la medicación, y genera un informe para llevar al médico.

@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useApp } from '../lib/AppData';
 import { addDays, dayKey, formatDateLong, parseDayKey } from '../lib/dates';
 import { TopBar } from '../components/TopBar';
+import { Icon } from '../components/Icon';
 import type { DayLog } from '../lib/types';
 
 const QUALITY = ['😫', '😕', '😐', '🙂', '😄'];
@@ -30,15 +31,13 @@ function Scale({ value, onChange, icons, label }: { value: number | null | undef
 function Stepper({ value, onChange, unit }: { value: number | null | undefined; onChange: (v: number | null) => void; unit: string }) {
   const v = value ?? 0;
   return (
-    <div className="row">
-      <button className="btn" aria-label="Menos" onClick={() => onChange(Math.max(0, v - 1))}>
-        −
+    <div className="stepper">
+      <button className="icon-btn outlined" aria-label="Menos" onClick={() => onChange(Math.max(0, v - 1))}>
+        <span style={{ fontSize: '1.5rem', lineHeight: 1 }}>−</span>
       </button>
-      <span style={{ minWidth: 90, textAlign: 'center', fontWeight: 700, fontSize: '1.2rem' }}>
-        {value == null ? '—' : `${v} ${unit}`}
-      </span>
-      <button className="btn" aria-label="Más" onClick={() => onChange(v + 1)}>
-        ＋
+      <span className="value">{value == null ? '—' : `${v} ${unit}`}</span>
+      <button className="icon-btn outlined" aria-label="Más" onClick={() => onChange(v + 1)}>
+        <Icon name="add" />
       </button>
     </div>
   );
@@ -75,14 +74,14 @@ export function DayLogPage() {
     <div className="stack">
       <TopBar title="Registro del día" back />
       <div className="row">
-        <button className="btn" aria-label="Día anterior" onClick={() => nav(`/dia/${prev}`, { replace: true })}>
-          ‹
+        <button className="icon-btn" aria-label="Día anterior" onClick={() => nav(`/dia/${prev}`, { replace: true })}>
+          <Icon name="chevronLeft" />
         </button>
-        <b className="center" style={{ flex: 1 }}>
+        <b className="center" style={{ flex: 1, fontWeight: 500 }}>
           {formatDateLong(parseDayKey(date))}
         </b>
-        <button className="btn" aria-label="Día siguiente" disabled={next > today} onClick={() => nav(`/dia/${next}`, { replace: true })}>
-          ›
+        <button className="icon-btn" aria-label="Día siguiente" disabled={next > today} onClick={() => nav(`/dia/${next}`, { replace: true })}>
+          <Icon name="chevronRight" />
         </button>
       </div>
       <p className="small muted">Se guarda automáticamente. Rellena solo lo que quieras.</p>
@@ -123,20 +122,20 @@ export function DayLogPage() {
         {settings.trackPeriod && (
           <label className="switch">
             <input type="checkbox" checked={!!d.period} onChange={(e) => set({ period: e.target.checked })} />
-            🩸 Regla
+            Regla
           </label>
         )}
         <label className="switch">
           <input type="checkbox" checked={!!d.skippedMeal} onChange={(e) => set({ skippedMeal: e.target.checked })} />
-          🍽️ Me salté alguna comida
+          Me salté alguna comida
         </label>
         <label className="switch">
           <input type="checkbox" checked={!!d.alcohol} onChange={(e) => set({ alcohol: e.target.checked })} />
-          🍷 Tomé alcohol
+          Tomé alcohol
         </label>
         <label className="switch">
           <input type="checkbox" checked={!!d.exercise} onChange={(e) => set({ exercise: e.target.checked })} />
-          🏃 Hice ejercicio
+          Hice ejercicio
         </label>
         <label className="field">
           Notas del día
@@ -147,8 +146,8 @@ export function DayLogPage() {
       {dayAttacks.length > 0 ? (
         <div className="card soft small">Este día tienes {dayAttacks.length} episodio(s) registrado(s).</div>
       ) : (
-        <Link className="btn block" to={`/nuevo?fecha=${date}`}>
-          ＋ Apuntar una migraña este día
+        <Link className="btn tonal block" to={`/nuevo?fecha=${date}`}>
+          <Icon name="add" /> Apuntar una migraña este día
         </Link>
       )}
     </div>

@@ -16,6 +16,7 @@ import { headacheDaySet, medDaySets } from '../lib/stats';
 import { AttackItem } from '../components/AttackItem';
 import { intensityClass } from '../components/Intensity';
 import { TopBar } from '../components/TopBar';
+import { Icon } from '../components/Icon';
 import type { Attack } from '../lib/types';
 
 export function CalendarPage() {
@@ -26,10 +27,10 @@ export function CalendarPage() {
       <TopBar title="Historial" />
       <div className="seg" role="group" aria-label="Vista">
         <button aria-pressed={view === 'calendario'} onClick={() => setParams({}, { replace: true })}>
-          📅 Calendario
+          Calendario
         </button>
         <button aria-pressed={view === 'lista'} onClick={() => setParams({ vista: 'lista' }, { replace: true })}>
-          📋 Lista
+          Lista
         </button>
       </div>
       {view === 'calendario' ? <MonthView /> : <ListView />}
@@ -68,14 +69,14 @@ function MonthView() {
     <>
       <section className="card stack">
         <div className="row">
-          <button className="btn" aria-label="Mes anterior" onClick={() => setMonth(addMonths(month, -1))}>
-            ‹
+          <button className="icon-btn" aria-label="Mes anterior" onClick={() => setMonth(addMonths(month, -1))}>
+            <Icon name="chevronLeft" />
           </button>
           <h2 className="center" style={{ flex: 1, margin: 0 }}>
             {formatMonth(month)}
           </h2>
-          <button className="btn" aria-label="Mes siguiente" onClick={() => setMonth(addMonths(month, 1))}>
-            ›
+          <button className="icon-btn" aria-label="Mes siguiente" onClick={() => setMonth(addMonths(month, 1))}>
+            <Icon name="chevronRight" />
           </button>
         </div>
         <p className="center small muted">
@@ -123,11 +124,11 @@ function MonthView() {
             <i className="i-4" /> Muy fuerte
           </span>
           <span>
-            <i className="dot" style={{ background: '#f47230' }} /> Medicación
+            <i className="dot med" /> Medicación
           </span>
           {settings.trackPeriod && (
             <span>
-              <i className="dot" style={{ background: '#c62f30' }} /> Regla
+              <i className="dot period" /> Regla
             </span>
           )}
         </div>
@@ -150,10 +151,10 @@ function MonthView() {
         {sel <= today && (
           <div className="row">
             <Link className="btn block" to={`/dia/${sel}`}>
-              📝 Registro del día
+              <Icon name="bedtime" size={20} /> Registro del día
             </Link>
-            <Link className="btn block" to={`/nuevo?fecha=${sel}`}>
-              ＋ Migraña este día
+            <Link className="btn tonal block" to={`/nuevo?fecha=${sel}`}>
+              <Icon name="add" size={20} /> Migraña
             </Link>
           </div>
         )}

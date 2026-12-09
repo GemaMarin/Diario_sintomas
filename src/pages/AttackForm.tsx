@@ -22,6 +22,7 @@ import type { Attack, CustomMed, MedIntake } from '../lib/types';
 import { ChipSelect } from '../components/ChipSelect';
 import { HeadMap } from '../components/HeadMap';
 import { IntensityPicker } from '../components/Intensity';
+import { Icon } from '../components/Icon';
 
 const STEPS = ['Cuándo', 'Intensidad', 'Dónde', 'Síntomas', 'Causas', 'Medicación', 'Alivio', 'Notas'];
 
@@ -81,8 +82,9 @@ export function AttackForm() {
   }, [a.startedAt, settings.weatherEnabled]);
 
   useEffect(() => {
-    topRef.current?.scrollIntoView({ block: 'start' });
     window.scrollTo({ top: 0 });
+    // Mantener visible el paso actual en la fila de pasos (se desplaza en horizontal).
+    document.querySelector('.steps-dots [aria-current="step"]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
   }, [step]);
 
   const endError =
@@ -122,10 +124,18 @@ export function AttackForm() {
 
   return (
     <div className="stack" ref={topRef} style={{ paddingBottom: 90 }}>
-      <header className="topbar" style={{ paddingBottom: 4 }}>
-        <h1 style={{ fontSize: '1.25rem' }}>{existing || savedOnce.current ? 'Episodio' : 'Nueva migraña'}</h1>
+      <header className="topbar" style={{ paddingBottom: 0 }}>
+        <button className="icon-btn back" aria-label="Guardar y salir" onClick={finish}>
+          <Icon name="close" />
+        </button>
+        <div style={{ flex: 1 }}>
+          <div className="step-title">
+            Paso {step + 1} de {STEPS.length}
+          </div>
+          <h1 style={{ fontSize: '1.375rem', lineHeight: '1.75rem' }}>{existing || savedOnce.current ? 'Episodio' : 'Nueva migraña'}</h1>
+        </div>
         <button className="btn ghost" onClick={finish}>
-          Guardar y salir
+          Guardar
         </button>
       </header>
       <div className="progress" aria-hidden>
@@ -240,14 +250,14 @@ export function AttackForm() {
           </section>
           {a.weather && (
             <section className="card soft small">
-              🌦️ Tiempo al empezar: {a.weather.temperature ?? '—'} °C · humedad {a.weather.humidity ?? '—'} % · presión{' '}
+              Tiempo al empezar: {a.weather.temperature ?? '—'} °C · humedad {a.weather.humidity ?? '—'} % · presión{' '}
               {a.weather.pressure ?? '—'} hPa
               {a.weather.pressureChange24h != null &&
                 ` (${a.weather.pressureChange24h > 0 ? '+' : ''}${a.weather.pressureChange24h} hPa en 24 h)`}
             </section>
           )}
           <button className="btn primary big block" onClick={finish}>
-            ✅ Guardar
+            <Icon name="check" /> Guardar
           </button>
         </>
       )}
@@ -255,11 +265,21 @@ export function AttackForm() {
       <div className="wizard-nav">
         <div className="inner">
           <button className="btn" onClick={() => (step === 0 ? (savedOnce.current ? finish() : nav(-1)) : go(step - 1))}>
-            {step === 0 ? (savedOnce.current ? 'Guardar' : 'Cancelar') : '← Atrás'}
+            {step === 0 ? (
+              savedOnce.current ? (
+                'Guardar'
+              ) : (
+                'Cancelar'
+              )
+            ) : (
+              <>
+                <Icon name="chevronLeft" /> Atrás
+              </>
+            )}
           </button>
           {step < STEPS.length - 1 ? (
             <button className="btn primary" onClick={() => go(step + 1)} disabled={blocked}>
-              Siguiente →
+              Siguiente <Icon name="chevronRight" />
             </button>
           ) : (
             <button className="btn primary" onClick={finish}>
@@ -375,12 +395,11 @@ function StepTriggers({
           {pending.map((s) => (
             <button
               key={s.id}
-              className="chip"
-              aria-pressed={false}
+              className="chip suggest"
               onClick={() => set({ triggers: [...a.triggers, s.id] })}
-              style={{ justifyContent: 'flex-start' }}
+              style={{ justifyContent: 'flex-start', textAlign: 'left' }}
             >
-              ＋ {labelOf('trigger', s.id)} <span className="muted small">({s.why})</span>
+              <Icon name="add" size={18} /> {labelOf('trigger', s.id)} <span className="small" style={{ fontWeight: 400 }}>({s.why})</span>
             </button>
           ))}
         </div>
@@ -442,10 +461,13 @@ function StepMeds({ a, set }: { a: Attack; set: SetFn }) {
           <h2>Medicación tomada</h2>
           {a.meds.map((m, i) => (
             <div className="med-row" key={i}>
-              <div className="row">
-                <b style={{ flex: 1 }}>💊 {m.name}</b>
-                <button className="btn ghost" aria-label={`Quitar ${m.name}`} onClick={() => set({ meds: a.meds.filter((_, j) => j !== i) })}>
-                  Quitar
+              <div className="med-head">
+                <span className="med-icon">
+                  <Icon name="medication" size={22} />
+                </span>
+                <span style={{ flex: 1 }}>{m.name}</span>
+                <button className="icon-btn" aria-label={`Quitar ${m.name}`} onClick={() => set({ meds: a.meds.filter((_, j) => j !== i) })}>
+                  <Icon name="del" />
                 </button>
               </div>
               <div className="stack" style={{ gap: 10 }}>
@@ -482,12 +504,12 @@ function StepMeds({ a, set }: { a: Attack; set: SetFn }) {
         <div className="chips">
           {meds.map((m) => (
             <button key={m.name} className="chip" onClick={() => addMed(m)}>
-              ＋ {m.name}
+              <Icon name="add" size={18} /> {m.name}
             </button>
           ))}
           {!adding && (
             <button className="chip add" onClick={() => setAdding(true)}>
-              ＋ Otro medicamento…
+              <Icon name="add" size={18} /> Otro medicamento…
             </button>
           )}
         </div>

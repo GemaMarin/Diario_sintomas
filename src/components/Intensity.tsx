@@ -22,7 +22,7 @@ export function IntensityPicker({ value, onChange }: { value: number; onChange: 
       <div className="intensity-face" aria-hidden>
         {FACES[value]}
       </div>
-      <p className="center" style={{ fontSize: '1.2rem', fontWeight: 700 }}>
+      <p className="intensity-value">
         {value} · {intensityWord(value)}
       </p>
       <div className="intensity-grid" role="radiogroup" aria-label="Intensidad del 0 al 10">

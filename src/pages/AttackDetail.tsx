@@ -1,14 +1,17 @@
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useApp } from '../lib/AppData';
 import { effectLabel, impactLabel, kindLabel, labelOf, type ListKey } from '../lib/catalog';
 import { formatDateLong, formatDateTime, formatDuration, formatTime, minutesBetween } from '../lib/dates';
 import { intensityClass, intensityWord } from '../components/Intensity';
 import { TopBar } from '../components/TopBar';
+import { Icon } from '../components/Icon';
+import { useConfirm } from '../components/Confirm';
 import type { Attack } from '../lib/types';
 
 export function AttackDetail() {
   const { id } = useParams();
   const nav = useNavigate();
+  const confirm = useConfirm();
   const passed = (useLocation().state as { attack?: Attack } | null)?.attack;
   const { attacks, deleteAttack, saveAttack, toast } = useApp();
   const stored = attacks.find((x) => x.id === id);
@@ -23,8 +26,14 @@ export function AttackDetail() {
     );
 
   const list = (key: ListKey, ids: string[]) => (ids.length ? ids.map((x) => labelOf(key, x)).join(', ') : '—');
-  const remove = () => {
-    if (window.confirm('¿Borrar este episodio? No se puede deshacer.')) {
+  const remove = async () => {
+    const ok = await confirm({
+      title: '¿Borrar este episodio?',
+      message: 'Se eliminará del historial y de los informes. No se puede deshacer.',
+      confirmLabel: 'Borrar',
+      danger: true,
+    });
+    if (ok) {
       deleteAttack(a.id);
       toast('Episodio borrado');
       nav('/', { replace: true });
@@ -38,27 +47,39 @@ export function AttackDetail() {
   };
   const edit = (paso: number) => nav(`/episodio/${a.id}/editar?paso=${paso}`, { state: { attack: a } });
 
-  const Row = ({ label, value, paso }: { label: string; value: string; paso: number }) => (
-    <>
-      <dt>{label}</dt>
-      <dd>
-        <button className="btn ghost" style={{ padding: 0, minHeight: 0, textAlign: 'left', fontWeight: 600, color: 'inherit' }} onClick={() => edit(paso)}>
-          {value}
-        </button>
-      </dd>
-    </>
-  );
+  const rows: { label: string; value: string; paso: number }[] = [
+    { label: 'Dónde duele', value: list('zone', a.locations), paso: 2 },
+    { label: 'Tipo de dolor', value: list('pain', a.painTypes), paso: 2 },
+    { label: 'Síntomas', value: list('symptom', a.symptoms), paso: 3 },
+    { label: 'Aura', value: list('aura', a.aura), paso: 3 },
+    { label: 'Posibles causas', value: list('trigger', a.triggers), paso: 4 },
+    {
+      label: 'Medicación',
+      value: a.meds.length
+        ? a.meds.map((m) => `${m.name}${m.dose ? ` ${m.dose}` : ''} a las ${formatTime(m.takenAt)}: ${effectLabel(m.effect).toLowerCase()}`).join('\n')
+        : '—',
+      paso: 5,
+    },
+    { label: 'Qué ayudó', value: list('relief', a.reliefs), paso: 6 },
+    { label: 'Impacto', value: `${impactLabel(a.impact)}${a.missedActivity ? ' · dejó actividades' : ''}`, paso: 6 },
+    { label: 'Lugar', value: a.place ? labelOf('place', a.place) : '—', paso: 0 },
+    { label: 'Notas', value: a.notes || '—', paso: 7 },
+  ];
 
   return (
     <div className="stack">
       <TopBar title={formatDateLong(a.startedAt)} back />
 
-      <section className="card row">
-        <div className={intensityClass(a.intensity)} style={{ width: 64, height: 64, borderRadius: 16, display: 'grid', placeItems: 'center', fontSize: '1.6rem', fontWeight: 800 }}>
+      <section className="card row" style={{ gap: 16 }}>
+        <div
+          className={intensityClass(a.intensity)}
+          style={{ width: 64, height: 64, borderRadius: 16, display: 'grid', placeItems: 'center', fontSize: '1.75rem', flexShrink: 0 }}
+          aria-label={`Intensidad ${a.intensity}`}
+        >
           {a.intensity}
         </div>
         <div>
-          <div style={{ fontWeight: 700, fontSize: '1.1rem' }}>
+          <div style={{ fontWeight: 500, fontSize: '1.125rem' }}>
             {kindLabel(a.kind)} · {intensityWord(a.intensity)}
           </div>
           <div className="muted">
@@ -70,52 +91,45 @@ export function AttackDetail() {
 
       {!a.endedAt && (
         <button className="btn primary big block" onClick={end}>
-          ✅ Ya se me ha pasado
+          <Icon name="checkCircle" /> Ya se me ha pasado
         </button>
       )}
 
-      <section className="card">
-        <p className="small muted" style={{ marginBottom: 10 }}>
-          Toca cualquier dato para cambiarlo.
-        </p>
-        <dl className="kv">
-          <Row label="Dónde duele" value={list('zone', a.locations)} paso={2} />
-          <Row label="Tipo de dolor" value={list('pain', a.painTypes)} paso={2} />
-          <Row label="Síntomas" value={list('symptom', a.symptoms)} paso={3} />
-          <Row label="Aura" value={list('aura', a.aura)} paso={3} />
-          <Row label="Posibles causas" value={list('trigger', a.triggers)} paso={4} />
-          <Row
-            label="Medicación"
-            value={a.meds.length ? a.meds.map((m) => `${m.name}${m.dose ? ` ${m.dose}` : ''} a las ${formatTime(m.takenAt)} → ${effectLabel(m.effect).toLowerCase()}`).join('; ') : '—'}
-            paso={5}
-          />
-          <Row label="Qué ayudó" value={list('relief', a.reliefs)} paso={6} />
-          <Row label="Impacto" value={`${impactLabel(a.impact)}${a.missedActivity ? ' · dejó actividades' : ''}`} paso={6} />
-          <Row label="Lugar" value={a.place ? labelOf('place', a.place) : '—'} paso={0} />
-          <Row label="Notas" value={a.notes || '—'} paso={7} />
+      <section className="card" style={{ paddingTop: 8, paddingBottom: 8 }}>
+        <div className="kv">
+          {rows.map((r) => (
+            <button key={r.label} className="kv-row" onClick={() => edit(r.paso)} aria-label={`${r.label}: ${r.value}. Cambiar`}>
+              <span className="txt">
+                <span className="k">{r.label}</span>
+                <span className="v" style={{ whiteSpace: 'pre-line' }}>
+                  {r.value}
+                </span>
+              </span>
+              <Icon name="edit" size={20} />
+            </button>
+          ))}
           {a.weather && (
-            <>
-              <dt>Tiempo</dt>
-              <dd>
-                {a.weather.temperature ?? '—'} °C · {a.weather.humidity ?? '—'} % · {a.weather.pressure ?? '—'} hPa
-                {a.weather.pressureChange24h != null && ` (${a.weather.pressureChange24h > 0 ? '+' : ''}${a.weather.pressureChange24h} en 24 h)`}
-              </dd>
-            </>
+            <div className="kv-row static">
+              <span className="txt">
+                <span className="k">Tiempo al empezar</span>
+                <span className="v">
+                  {a.weather.temperature ?? '—'} °C · {a.weather.humidity ?? '—'} % · {a.weather.pressure ?? '—'} hPa
+                  {a.weather.pressureChange24h != null && ` (${a.weather.pressureChange24h > 0 ? '+' : ''}${a.weather.pressureChange24h} en 24 h)`}
+                </span>
+              </span>
+            </div>
           )}
-        </dl>
+        </div>
       </section>
 
       <div className="row">
-        <button className="btn block" onClick={() => edit(0)}>
-          ✏️ Editar
+        <button className="btn tonal block" onClick={() => edit(0)}>
+          <Icon name="edit" size={20} /> Editar
         </button>
         <button className="btn danger block" onClick={remove}>
-          🗑️ Borrar
+          <Icon name="del" size={20} /> Borrar
         </button>
       </div>
-      <Link to="/" className="btn ghost">
-        Volver al inicio
-      </Link>
     </div>
   );
 }

@@ -4,6 +4,8 @@ import { MED_KIND_LABEL, RELIEFS, SYMPTOMS, TRIGGERS, type Option } from '../lib
 import { dayKey } from '../lib/dates';
 import { attacksCsv, downloadBlob, makeBackup, parseBackup } from '../lib/exporters';
 import { TopBar } from '../components/TopBar';
+import { Icon } from '../components/Icon';
+import { useConfirm } from '../components/Confirm';
 import type { CustomMed, Settings } from '../lib/types';
 
 interface InstallPromptEvent extends Event {
@@ -30,6 +32,7 @@ function TextSetting({ label, value, onSave, placeholder }: { label: string; val
 export function SettingsPage() {
   const { settings, updateSettings, attacks, days, mode, user, signOut, importBackup, toast } = useApp();
   const fileRef = useRef<HTMLInputElement>(null);
+  const confirm = useConfirm();
   const [canInstall, setCanInstall] = useState(Boolean(deferredInstall));
   const standalone = window.matchMedia('(display-mode: standalone)').matches;
 
@@ -48,7 +51,12 @@ export function SettingsPage() {
     if (!f) return;
     try {
       const b = parseBackup(await f.text());
-      if (!window.confirm(`Se importarán ${b.attacks.length} episodios y ${b.days.length} días. Los que ya existan se sobrescribirán. ¿Continuar?`)) return;
+      const ok = await confirm({
+        title: '¿Importar la copia?',
+        message: `Se importarán ${b.attacks.length} episodios y ${b.days.length} días. Los que ya existan se sobrescribirán.`,
+        confirmLabel: 'Importar',
+      });
+      if (!ok) return;
       await importBackup(b);
       toast('Copia importada ✓');
     } catch (e) {
@@ -107,15 +115,15 @@ export function SettingsPage() {
             ? 'Tus datos ya se guardan en la nube automáticamente. Puedes descargar además una copia en un archivo.'
             : 'En modo de prueba los datos solo están en este dispositivo: descarga una copia de vez en cuando.'}
         </p>
-        <button className="btn block" onClick={exportJson}>
-          ⬇️ Descargar copia (archivo .json)
+        <button className="btn tonal block" onClick={exportJson}>
+          <Icon name="download" /> Descargar copia (archivo .json)
         </button>
         <button className="btn block" onClick={() => fileRef.current?.click()}>
-          ⬆️ Importar copia
+          <Icon name="upload" /> Importar copia
         </button>
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
         <button className="btn block" onClick={() => downloadBlob(attacksCsv(attacks), `migranas_todo_${dayKey(new Date())}.csv`)}>
-          📊 Exportar todo a Excel (CSV)
+          <Icon name="table" /> Exportar todo a Excel (CSV)
         </button>
       </section>
 
@@ -131,7 +139,7 @@ export function SettingsPage() {
                 setCanInstall(false);
               }}
             >
-              📲 Instalar la app
+              <Icon name="download" /> Instalar la app
             </button>
           ) : (
             <p className="small">
@@ -150,7 +158,14 @@ export function SettingsPage() {
               Conectada como <b>{user?.email}</b>. Los datos se sincronizan entre todos los dispositivos donde entres con esta cuenta, y se
               guardan aunque no haya conexión.
             </p>
-            <button className="btn danger block" onClick={() => window.confirm('¿Cerrar sesión?') && signOut()}>
+            <button
+              className="btn danger block"
+              onClick={async () =>
+                (await confirm({ title: '¿Cerrar sesión?', message: 'Tus datos siguen guardados en la nube.', confirmLabel: 'Cerrar sesión' })) &&
+                signOut()
+              }
+            >
+              <Icon name="logout" />
               Cerrar sesión
             </button>
           </>
@@ -207,8 +222,8 @@ function MedsEditor() {
             ))}
           </select>
         </div>
-        <button className="btn block" onClick={add} disabled={!name.trim()}>
-          ＋ Añadir medicamento
+        <button className="btn tonal block" onClick={add} disabled={!name.trim()}>
+          <Icon name="add" /> Añadir medicamento
         </button>
       </div>
     </section>
@@ -229,6 +244,7 @@ function ListEditor({
   field: 'customTriggers' | 'customSymptoms' | 'customReliefs';
 }) {
   const { settings, updateSettings } = useApp();
+  const confirm = useConfirm();
   const hidden = new Set(settings.hidden);
   const toggle = (id: string) => {
     const k = `${listKey}:${id}`;
@@ -247,7 +263,10 @@ function ListEditor({
           </button>
         ))}
         {custom.map((c) => (
-          <button key={c} className="chip" aria-pressed onClick={() => window.confirm(`¿Quitar «${c}» de la lista?`) && updateSettings({ [field]: custom.filter((x) => x !== c) })}>
+          <button key={c} className="chip" aria-pressed onClick={async () =>
+              (await confirm({ title: `¿Quitar «${c}»?`, message: 'Dejará de aparecer en la lista. Los episodios donde ya lo marcaste no cambian.', confirmLabel: 'Quitar' })) &&
+              updateSettings({ [field]: custom.filter((x) => x !== c) })
+            }>
             {c} <span className="x">✕</span>
           </button>
         ))}

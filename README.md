@@ -88,6 +88,8 @@ npm run build
 
 Tecnología: React + TypeScript + Vite, PWA (vite-plugin-pwa), Firebase Auth + Firestore con caché persistente, jsPDF.
 
+Diseño: Material Design 3 (el estilo de Android), con modo claro y oscuro automático e iconos Material Symbols. Sigue las habilidades guardadas en `.claude/skills/` (`mobile-android-design` y los principios de UI de `react-native-skills`); su origen está en `.claude/skills/SOURCES.md`.
+
 ---
 
 *Esta app es una herramienta de registro personal y no sustituye el consejo médico.*

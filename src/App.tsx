@@ -1,4 +1,6 @@
 import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { ConfirmProvider } from './components/Confirm';
+import { Icon, type IconName } from './components/Icon';
 import { AppDataProvider, useApp } from './lib/AppData';
 import { Toast } from './components/Toast';
 import { Home } from './pages/Home';
@@ -11,12 +13,12 @@ import { SettingsPage } from './pages/SettingsPage';
 import { DayLogPage } from './pages/DayLogPage';
 import { Login } from './pages/Login';
 
-const NAV = [
-  { to: '/', icon: '🏠', label: 'Inicio' },
-  { to: '/calendario', icon: '📅', label: 'Historial' },
-  { to: '/estadisticas', icon: '📊', label: 'Análisis' },
-  { to: '/informe', icon: '📄', label: 'Informe' },
-  { to: '/ajustes', icon: '⚙️', label: 'Ajustes' },
+const NAV: { to: string; icon: IconName; iconOn: IconName; label: string }[] = [
+  { to: '/', icon: 'home', iconOn: 'homeFill', label: 'Inicio' },
+  { to: '/calendario', icon: 'calendar', iconOn: 'calendarFill', label: 'Historial' },
+  { to: '/estadisticas', icon: 'chart', iconOn: 'chartFill', label: 'Análisis' },
+  { to: '/informe', icon: 'description', iconOn: 'descriptionFill', label: 'Informe' },
+  { to: '/ajustes', icon: 'settings', iconOn: 'settingsFill', label: 'Ajustes' },
 ];
 
 function BottomNav() {
@@ -28,10 +30,14 @@ function BottomNav() {
       <div className="inner">
         {NAV.map((n) => (
           <NavLink key={n.to} to={n.to} end={n.to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
-            <span className="ic" aria-hidden>
-              {n.icon}
-            </span>
-            {n.label}
+            {({ isActive }) => (
+              <>
+                <span className="indicator">
+                  <Icon name={isActive ? n.iconOn : n.icon} />
+                </span>
+                {n.label}
+              </>
+            )}
           </NavLink>
         ))}
       </div>
@@ -41,12 +47,15 @@ function BottomNav() {
 
 function Shell() {
   const { mode, authReady, user, loaded } = useApp();
+  const loc = useLocation();
   if (!authReady) return <div className="login muted">Cargando…</div>;
   if (mode === 'cloud' && !user) return <Login />;
   if (!loaded) return <div className="login muted">Cargando tus datos…</div>;
   return (
     <>
       <main className="app">
+        {/* La clave hace que cada pantalla entre con una animación suave (solo opacidad y desplazamiento). */}
+        <div className="page" key={loc.pathname}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/nuevo" element={<AttackForm />} />
@@ -59,6 +68,7 @@ function Shell() {
           <Route path="/ajustes" element={<SettingsPage />} />
           <Route path="*" element={<Home />} />
         </Routes>
+        </div>
       </main>
       <BottomNav />
     </>
@@ -68,10 +78,12 @@ function Shell() {
 export function App() {
   return (
     <AppDataProvider>
-      <HashRouter>
-        <Shell />
-        <Toast />
-      </HashRouter>
+      <ConfirmProvider>
+        <HashRouter>
+          <Shell />
+          <Toast />
+        </HashRouter>
+      </ConfirmProvider>
     </AppDataProvider>
   );
 }

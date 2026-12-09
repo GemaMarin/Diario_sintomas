@@ -5,6 +5,7 @@ import { addDays, dayKey, formatDate, parseDayKey } from '../lib/dates';
 import { fmt1, lastDays, summarize, type Range } from '../lib/stats';
 import { attacksCsv, downloadBlob, shareOrDownload } from '../lib/exporters';
 import { TopBar } from '../components/TopBar';
+import { Icon } from '../components/Icon';
 
 const PRESETS = [
   { days: 30, label: '1 mes' },
@@ -54,7 +55,10 @@ export function ReportPage() {
 
       {!settings.patientName && (
         <div className="banner">
-          Consejo: pon tu nombre en <Link to="/ajustes">Ajustes</Link> para que aparezca en el informe.
+          <Icon name="info" size={20} />
+          <span>
+            Consejo: pon tu nombre en <Link to="/ajustes">Ajustes</Link> para que aparezca en el informe.
+          </span>
         </div>
       )}
 
@@ -97,35 +101,37 @@ export function ReportPage() {
         )}
       </section>
 
-      <section className="card soft">
+      <section className="stack" style={{ gap: 8 }}>
         <h2>Vista previa</h2>
-        <dl className="kv">
-          <dt>Episodios</dt>
-          <dd>{s.count}</dd>
-          <dt>Días con dolor</dt>
-          <dd>
-            {s.headacheDays} ({fmt1(s.headacheDaysPerMonth)}/mes)
-          </dd>
-          <dt>Días con medicación</dt>
-          <dd>
-            {s.medDays} ({fmt1(s.medDaysPerMonth)}/mes)
-          </dd>
-          <dt>Intensidad media</dt>
-          <dd>{fmt1(s.avgIntensity)}</dd>
-        </dl>
+        <div className="tiles">
+          <div className="tile">
+            <div className="label">Episodios</div>
+            <div className="value">{s.count}</div>
+          </div>
+          <div className="tile">
+            <div className="label">Días con dolor</div>
+            <div className="value">{s.headacheDays}</div>
+            <div className="sub">{fmt1(s.headacheDaysPerMonth)} al mes</div>
+          </div>
+          <div className="tile">
+            <div className="label">Días con medicación</div>
+            <div className="value">{s.medDays}</div>
+            <div className="sub">{fmt1(s.medDaysPerMonth)} al mes</div>
+          </div>
+        </div>
       </section>
 
       <button className="btn primary big block" disabled={busy} onClick={() => make(true)}>
-        {busy ? 'Creando PDF…' : '📤 Crear y compartir PDF'}
+        <Icon name="share" /> {busy ? 'Creando PDF…' : 'Crear y compartir PDF'}
       </button>
       <button className="btn block" disabled={busy} onClick={() => make(false)}>
-        ⬇️ Descargar PDF
+        <Icon name="download" /> Descargar PDF
       </button>
       <button
         className="btn ghost block"
         onClick={() => downloadBlob(attacksCsv(s.attacks), `migranas_${dayKey(range.from)}_${dayKey(addDays(range.to, -1))}.csv`)}
       >
-        Exportar a Excel (CSV)
+        <Icon name="table" /> Exportar a Excel (CSV)
       </button>
     </div>
   );

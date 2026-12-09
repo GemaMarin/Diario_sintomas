@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Option } from '../lib/catalog';
+import { Icon } from './Icon';
 
 interface Props {
   options: Option[];
@@ -59,7 +60,7 @@ export function ChipSelect({ options, value, onChange, custom = [], onAddCustom,
           </div>
         ) : (
           <button type="button" className="chip add" onClick={() => setAdding(true)}>
-            ＋ {addLabel}
+            <Icon name="add" size={18} /> {addLabel}
           </button>
         ))}
     </div>
