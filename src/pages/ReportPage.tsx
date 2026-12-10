@@ -8,6 +8,7 @@ import { SectionTitle } from '../components/SectionTitle';
 import { TopBar } from '../components/TopBar';
 import { Icon } from '../components/Icon';
 import { MidasCard } from '../components/Midas';
+import { StatStrip } from '../components/StatStrip';
 
 const PRESETS = [
   { days: 30, label: '1 mes' },
@@ -105,25 +106,13 @@ export function ReportPage() {
 
       <section className="stack" style={{ gap: 8 }}>
         <h2>Vista previa</h2>
-        <div className="tiles">
-          <div className="tile">
-            <span className="tile-emoji tone-peach" aria-hidden>📋</span>
-            <div className="label">Episodios</div>
-            <div className="value">{s.count}</div>
-          </div>
-          <div className="tile">
-            <span className="tile-emoji tone-rose" aria-hidden>🤕</span>
-            <div className="label">Días con dolor</div>
-            <div className="value">{s.headacheDays}</div>
-            <div className="sub">{fmt1(s.headacheDaysPerMonth)} al mes</div>
-          </div>
-          <div className="tile">
-            <span className="tile-emoji tone-lavender" aria-hidden>💊</span>
-            <div className="label">Días con medicación</div>
-            <div className="value">{s.medDays}</div>
-            <div className="sub">{fmt1(s.medDaysPerMonth)} al mes</div>
-          </div>
-        </div>
+        <StatStrip
+          items={[
+            { emoji: '📋', tone: 'peach', label: 'Episodios', value: s.count },
+            { emoji: '🤕', tone: 'rose', label: 'Días con dolor', value: s.headacheDays, sub: `${fmt1(s.headacheDaysPerMonth)} al mes` },
+            { emoji: '💊', tone: 'lavender', label: 'Días con medicación', value: s.medDays, sub: `${fmt1(s.medDaysPerMonth)} al mes` },
+          ]}
+        />
       </section>
 
       <MidasCard />

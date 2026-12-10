@@ -7,6 +7,7 @@ import { AttackItem } from '../components/AttackItem';
 import { Icon } from '../components/Icon';
 import { intensityWord, PainFace } from '../components/Intensity';
 import { DayCheck } from '../components/DayCheck';
+import { StatStrip } from '../components/StatStrip';
 
 function useNow(intervalMs = 30000) {
   const [now, setNow] = useState(() => new Date());
@@ -123,24 +124,13 @@ export function Home() {
 
       <section className="stack">
         <h2>Últimos 30 días</h2>
-        <div className="tiles">
-          <div className="tile">
-            <span className="tile-emoji tone-rose" aria-hidden>🤕</span>
-            <div className="label">Días con dolor</div>
-            <div className="value">{s30.headacheDays}</div>
-          </div>
-          <div className="tile">
-            <span className="tile-emoji tone-lavender" aria-hidden>💊</span>
-            <div className="label">Días con medicación</div>
-            <div className="value">{s30.medDays}</div>
-          </div>
-          <div className="tile">
-            <span className="tile-emoji tone-peach" aria-hidden>📋</span>
-            <div className="label">Episodios</div>
-            <div className="value">{s30.count}</div>
-            <div className="sub">Intensidad media {fmt1(s30.avgIntensity)}</div>
-          </div>
-        </div>
+        <StatStrip
+          items={[
+            { emoji: '🤕', tone: 'rose', label: 'Días con dolor', value: s30.headacheDays },
+            { emoji: '💊', tone: 'lavender', label: 'Días con medicación', value: s30.medDays },
+            { emoji: '📋', tone: 'peach', label: 'Episodios', value: s30.count, sub: s30.count ? `intensidad ${fmt1(s30.avgIntensity)}` : undefined },
+          ]}
+        />
         {s30.overuseWarning && (
           <div className="card warn small callout">
             <Icon name="warning" size={20} />

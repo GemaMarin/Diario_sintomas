@@ -1,10 +1,10 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../lib/AppData';
-import { addDays, capitalize, dayKey, daysSpanned, parseDayKey } from '../lib/dates';
+import { addDays, dayKey, daysSpanned, formatDateMid, parseDayKey } from '../lib/dates';
+import { useState } from 'react';
 import { Icon } from './Icon';
 import { SectionTitle } from './SectionTitle';
 
-const dayFmt = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'short' });
 
 /** Días con algún episodio registrado (de cualquier tipo). */
 function attackDays(attacks: { startedAt: string; endedAt: string | null }[]): Set<string> {
@@ -20,6 +20,7 @@ function attackDays(attacks: { startedAt: string; endedAt: string | null }[]): S
 export function DayCheck({ now }: { now: Date }) {
   const { attacks, days, saveDay, ongoing, toast } = useApp();
   const nav = useNavigate();
+  const [showAll, setShowAll] = useState(false);
   const today = dayKey(now);
   const withAttack = attackDays(attacks);
 
@@ -56,20 +57,29 @@ export function DayCheck({ now }: { now: Date }) {
             subtitle="¿Te dolió la cabeza estos días?"
           />
           <ul className="missing-days">
-            {missing.map((k) => (
+            {(showAll ? missing : missing.slice(0, 3)).map((k) => (
               <li key={k}>
-                <span className="md-day">{capitalize(dayFmt.format(parseDayKey(k)))}</span>
+                <span className="md-day">{formatDateMid(parseDayKey(k))}</span>
                 <span className="md-actions">
-                  <button className="btn small-btn" onClick={() => markNoPain([k])}>
-                    No me dolió
+                  <button className="btn small-btn" onClick={() => markNoPain([k])} aria-label={`${formatDateMid(parseDayKey(k))}: no me dolió`}>
+                    No
                   </button>
-                  <button className="btn tonal small-btn" onClick={() => nav(`/nuevo?fecha=${k}`)}>
+                  <button
+                    className="btn tonal small-btn"
+                    onClick={() => nav(`/nuevo?fecha=${k}`)}
+                    aria-label={`${formatDateMid(parseDayKey(k))}: sí me dolió, apuntar`}
+                  >
                     Sí
                   </button>
                 </span>
               </li>
             ))}
           </ul>
+          {missing.length > 3 && !showAll && (
+            <button className="btn ghost block" onClick={() => setShowAll(true)}>
+              Ver {missing.length - 3} {missing.length - 3 === 1 ? 'día más' : 'días más'}
+            </button>
+          )}
           {missing.length > 1 && (
             <button className="btn ghost block" onClick={() => markNoPain(missing)}>
               <Icon name="check" size={20} /> Ninguno de estos días me dolió

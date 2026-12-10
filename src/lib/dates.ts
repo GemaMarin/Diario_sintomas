@@ -47,6 +47,9 @@ const fmtMonthShort = new Intl.DateTimeFormat('es-ES', { month: 'short' });
 
 export const formatDate = (d: Date | string) => fmtDate.format(new Date(d));
 export const formatDateLong = (d: Date | string) => capitalize(fmtDateLong.format(new Date(d)));
+const fmtDateMid = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'short' });
+/** «Miércoles, 9 dic»: cabe en una línea en móviles estrechos. */
+export const formatDateMid = (d: Date | string) => capitalize(fmtDateMid.format(new Date(d)).replace('.', ''));
 export const formatTime = (d: Date | string) => fmtTime.format(new Date(d));
 export const formatMonth = (d: Date) => capitalize(fmtMonth.format(d));
 export const formatMonthShort = (d: Date) => fmtMonthShort.format(d).replace('.', '');

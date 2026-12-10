@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { kindLabel, labelOf } from '../lib/catalog';
-import { formatDateLong, formatDuration, formatTime } from '../lib/dates';
+import { formatDateMid, formatDuration, formatTime } from '../lib/dates';
 import { durationMinutes } from '../lib/stats';
 import type { Attack } from '../lib/types';
 import { intensityClass } from './Intensity';
@@ -18,7 +18,7 @@ export function AttackItem({ a }: { a: Attack }) {
         {a.intensity}
       </div>
       <div className="main">
-        <div className="title">{formatDateLong(a.startedAt)}</div>
+        <div className="title">{formatDateMid(a.startedAt)}</div>
         <div className="sub">
           {kindLabel(a.kind)} · {formatTime(a.startedAt)} · {d == null ? 'en curso' : formatDuration(d)}
         </div>

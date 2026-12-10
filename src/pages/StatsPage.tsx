@@ -18,6 +18,7 @@ import {
 import { ColumnChart, HBarList } from '../components/Charts';
 import { HeadHeatmap } from '../components/HeadMap';
 import { SectionTitle } from '../components/SectionTitle';
+import { StatStrip } from '../components/StatStrip';
 import { TopBar } from '../components/TopBar';
 import { Icon } from '../components/Icon';
 
@@ -57,46 +58,22 @@ export function StatsPage() {
 
       {attacks.length === 0 && <p className="muted">Cuando registres algunos episodios, aquí verás patrones y tendencias.</p>}
 
-      <div className="tiles">
-        <div className="tile">
-          <span className="tile-emoji tone-peach" aria-hidden>📋</span>
-          <div className="label">Episodios</div>
-          <div className="value">{s.count}</div>
-          <div className="sub">migrañas: {s.migraineCount}</div>
-        </div>
-        <div className="tile">
-          <span className="tile-emoji tone-rose" aria-hidden>🤕</span>
-          <div className="label">Días con dolor</div>
-          <div className="value">{s.headacheDays}</div>
-          <div className="sub">{fmt1(s.headacheDaysPerMonth)} al mes</div>
-        </div>
-        <div className="tile">
-          <span className="tile-emoji tone-lavender" aria-hidden>💊</span>
-          <div className="label">Días con medicación</div>
-          <div className="value">{s.medDays}</div>
-          <div className="sub">{fmt1(s.medDaysPerMonth)} al mes</div>
-        </div>
-        <div className="tile">
-          <span className="tile-emoji tone-butter" aria-hidden>🌡️</span>
-          <div className="label">Intensidad media</div>
-          <div className="value">{fmt1(s.avgIntensity)}</div>
-          <div className="sub">de 10</div>
-        </div>
-        <div className="tile">
-          <span className="tile-emoji tone-sky" aria-hidden>⏱️</span>
-          <div className="label">Duración media</div>
-          <div className="value" style={{ fontSize: '1.25rem' }}>
-            {s.avgDuration != null ? formatDuration(s.avgDuration) : '—'}
-          </div>
-          <div className="sub">máx. {s.maxDuration != null ? formatDuration(s.maxDuration) : '—'}</div>
-        </div>
-        <div className="tile">
-          <span className="tile-emoji tone-mint" aria-hidden>🛌</span>
-          <div className="label">Días muy limitada</div>
-          <div className="value">{s.disablingDays}</div>
-          <div className="sub">cama o dejó actividades</div>
-        </div>
-      </div>
+      <StatStrip
+        items={[
+          { emoji: '📋', tone: 'peach', label: 'Episodios', value: s.count, sub: `migrañas: ${s.migraineCount}` },
+          { emoji: '🤕', tone: 'rose', label: 'Días con dolor', value: s.headacheDays, sub: `${fmt1(s.headacheDaysPerMonth)} al mes` },
+          { emoji: '💊', tone: 'lavender', label: 'Días con medicación', value: s.medDays, sub: `${fmt1(s.medDaysPerMonth)} al mes` },
+          { emoji: '🌡️', tone: 'butter', label: 'Intensidad media', value: fmt1(s.avgIntensity), sub: 'de 10' },
+          {
+            emoji: '⏱️',
+            tone: 'sky',
+            label: 'Duración media',
+            value: <span className="small-value">{s.avgDuration != null ? formatDuration(s.avgDuration) : '—'}</span>,
+            sub: `máx. ${s.maxDuration != null ? formatDuration(s.maxDuration) : '—'}`,
+          },
+          { emoji: '🛌', tone: 'mint', label: 'Días muy limitada', value: s.disablingDays, sub: 'cama o dejó actividades' },
+        ]}
+      />
 
       {rec.total > 0 && (
         <p className="small muted center record-line">
