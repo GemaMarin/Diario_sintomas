@@ -509,3 +509,6 @@ table.data td.num, table.data th.num { text-align: right; font-variant-numeric: 
 .past-btn strong { font-size: 1.1875rem; line-height: 1.5rem; font-weight: 600; color: var(--md-primary); }
 .past-btn small { font-size: 0.875rem; color: var(--md-on-surface-variant); }
 .past-btn > svg:last-child { color: var(--md-primary); flex-shrink: 0; }
+.midas-next { margin: 0; padding: 10px 12px; border-radius: 14px; background: var(--tone-sky); color: var(--tone-sky-ink); }
+.midas-next.due { background: var(--tone-butter); color: var(--tone-butter-ink); }
+.midas-history { margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }

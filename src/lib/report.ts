@@ -3,6 +3,7 @@ import autoTable from 'jspdf-autotable';
 import { effectLabel, impactLabel, kindLabel, labelOf, UNKNOWN_TRIGGER } from './catalog';
 import { addDays, addMonths, dayKey, formatDate, parseDayKey, formatDuration, formatMonth, formatTime, startOfMonth } from './dates';
 import {
+  midasAB,
   midasScore,
   preventiveComparisons,
   recordedDays,
@@ -267,6 +268,7 @@ export function buildReport(o: ReportOptions): jsPDF {
   const midas = settings.midas?.[settings.midas.length - 1];
   if (midas) {
     const m = midasScore(midas.answers);
+    const ab = midasAB(attacks, midas.date);
     heading('Cuestionario MIDAS (últimos 3 meses)');
     const qs = [
       'Días de ausencia al trabajo / estudios',
@@ -280,13 +282,34 @@ export function buildReport(o: ReportOptions): jsPDF {
       startY: y,
       theme: 'grid',
       head: [[safe(`Respondido el ${formatDate(parseDayKey(midas.date))}`), 'Días']],
-      body: [...qs.map((q, i) => [safe(q), String(midas.answers[i] ?? 0)]), [safe(`Puntuación total · Grado ${m.grade}: ${m.label}`), String(m.score)]],
+      body: [
+        ...qs.map((q, i) => [safe(`${i + 1}. ${q}`), String(midas.answers[i] ?? 0)]),
+        [safe(`Puntuación total · Grado ${m.grade}: ${m.label}`), String(m.score)],
+        [safe('A. Días con dolor de cabeza en los 3 meses (según el diario)'), String(ab.a)],
+        [safe('B. Intensidad media del dolor, 0–10 (según el diario)'), fmt1(ab.b)],
+      ],
       columnStyles: { 1: { halign: 'right', cellWidth: 20 } },
       didParseCell: (d) => {
         if (d.section === 'body' && d.row.index === qs.length) d.cell.styles.fontStyle = 'bold';
       },
     });
-    y = lastY() + 6;
+    y = lastY() + 5;
+    para('Las preguntas A y B no puntúan; se calculan a partir de los episodios registrados en el diario.', 8);
+    const hist = settings.midas ?? [];
+    if (hist.length > 1) {
+      y += 1;
+      autoTable(doc, {
+        ...tableBase,
+        startY: y,
+        head: [['Evolución MIDAS', 'Puntuación', 'Grado']],
+        body: hist.map((h) => {
+          const sc = midasScore(h.answers);
+          return [safe(formatDate(parseDayKey(h.date))), String(sc.score), safe(`${sc.grade} · ${sc.label}`)];
+        }),
+        columnStyles: { 1: { halign: 'right', cellWidth: 26 } },
+      });
+      y = lastY() + 6;
+    } else y += 3;
   }
 
   // ---- Características

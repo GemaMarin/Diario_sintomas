@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useApp } from '../lib/AppData';
 import { dayKey, formatDate, parseDayKey } from '../lib/dates';
-import { midasScore } from '../lib/stats';
+import { fmt1, midasAB, midasNextDate, midasScore } from '../lib/stats';
 import { Icon } from './Icon';
 import { SectionTitle } from './SectionTitle';
 
@@ -15,7 +15,7 @@ export const MIDAS_QUESTIONS = [
 ];
 
 export function MidasCard() {
-  const { settings, updateSettings, toast } = useApp();
+  const { settings, updateSettings, toast, attacks } = useApp();
   const history = settings.midas ?? [];
   const last = history[history.length - 1];
   const [open, setOpen] = useState(false);
@@ -28,13 +28,17 @@ export function MidasCard() {
     const result = { date: dayKey(new Date()), answers: answers.map((x) => x ?? 0) };
     // Una respuesta por día: si se repite hoy, se sustituye.
     const rest = history.filter((h) => h.date !== result.date);
-    updateSettings({ midas: [...rest, result].slice(-10) });
+    updateSettings({ midas: [...rest, result].sort((x, y) => x.date.localeCompare(y.date)).slice(-10) });
     setOpen(false);
     setAnswers(MIDAS_QUESTIONS.map(() => null));
     toast('Cuestionario guardado ✓');
   };
 
   const lastScore = last ? midasScore(last.answers) : null;
+  const lastAB = last ? midasAB(attacks, last.date) : null;
+  const next = last ? midasNextDate(last.date) : null;
+  const due = next ? next.getTime() <= Date.now() : false;
+  const previous = history.slice(0, -1).reverse();
 
   return (
     <section className="card stack">
@@ -55,6 +59,34 @@ export function MidasCard() {
             <span className="small muted">Respondido el {formatDate(parseDayKey(last.date))} · saldrá en el informe</span>
           </span>
         </div>
+      )}
+      {lastAB && !open && (
+        <p className="small muted" style={{ margin: 0 }}>
+          Del diario, en esos 3 meses: <b>{lastAB.a}</b> {lastAB.a === 1 ? 'día' : 'días'} con dolor (pregunta A) · intensidad media{' '}
+          <b>{fmt1(lastAB.b)}</b> de 10 (pregunta B).
+        </p>
+      )}
+      {next && !open && (
+        <p className={`small midas-next${due ? ' due' : ''}`}>
+          {due
+            ? '🔔 Ya han pasado 3 meses: es buen momento para volver a responderlo.'
+            : `🗓️ Te recomendamos volver a responderlo a partir del ${formatDate(next)} (cada 3 meses o antes de ir al neurólogo).`}
+        </p>
+      )}
+      {previous.length > 0 && !open && (
+        <details className="small">
+          <summary style={{ cursor: 'pointer' }}>Respuestas anteriores ({previous.length})</summary>
+          <ul className="midas-history">
+            {previous.map((h) => {
+              const sc = midasScore(h.answers);
+              return (
+                <li key={h.date}>
+                  {formatDate(parseDayKey(h.date))}: <b>{sc.score}</b> puntos · grado {sc.grade}
+                </li>
+              );
+            })}
+          </ul>
+        </details>
       )}
       {!open ? (
         <button className="btn tonal block" onClick={() => setOpen(true)}>

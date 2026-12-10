@@ -289,3 +289,22 @@ export function midasScore(answers: number[]) {
     grade === 'I' ? 'Discapacidad mínima o nula' : grade === 'II' ? 'Discapacidad leve' : grade === 'III' ? 'Discapacidad moderada' : 'Discapacidad grave';
   return { score, grade, label };
 }
+
+/**
+ * Preguntas A y B del MIDAS (no puntúan), calculadas con el diario:
+ * A = días con dolor de cabeza en los 3 meses previos; B = intensidad media (0–10).
+ */
+export function midasAB(attacks: Attack[], date: string) {
+  const to = addDays(parseDayKey(date), 1);
+  const r = { from: addDays(to, -90), to };
+  const painful = attacks.filter((a) => inRange(a, r) && a.kind !== 'aura_only');
+  return {
+    a: headacheDaySet(attacks, r).size,
+    b: painful.length ? painful.reduce((s, a) => s + a.intensity, 0) / painful.length : null,
+  };
+}
+
+/** Día a partir del cual se recomienda repetir el MIDAS (3 meses después). */
+export function midasNextDate(date: string): Date {
+  return addDays(parseDayKey(date), 91);
+}
