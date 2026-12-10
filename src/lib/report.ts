@@ -295,6 +295,11 @@ export function buildReport(o: ReportOptions): jsPDF {
     });
     y = lastY() + 5;
     para('Las preguntas A y B no puntúan; se calculan a partir de los episodios registrados en el diario.', 8);
+    if (ab.mostlyNight)
+      para(
+        `Nota: ${ab.night} de ${ab.episodes} episodios de esos 3 meses comenzaron por la noche o de madrugada (21:00–7:00). El MIDAS mide el tiempo productivo perdido y no recoge la alteración del descanso, por lo que puede infraestimar el impacto en esta paciente.`,
+        8.5,
+      );
     const hist = settings.midas ?? [];
     if (hist.length > 1) {
       y += 1;

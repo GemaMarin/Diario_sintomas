@@ -66,6 +66,12 @@ export function MidasCard() {
           <b>{fmt1(lastAB.b)}</b> de 10 (pregunta B).
         </p>
       )}
+      {lastAB?.mostlyNight && !open && (
+        <p className="small muted" style={{ margin: 0 }}>
+          🌙 {lastAB.night} de {lastAB.episodes} migrañas empezaron de noche o de madrugada. El MIDAS no pregunta por el descanso, así que
+          puede quedarse corto; el informe se lo indicará al médico.
+        </p>
+      )}
       {next && !open && (
         <p className={`small midas-next${due ? ' due' : ''}`}>
           {due
@@ -96,6 +102,10 @@ export function MidasCard() {
         <div className="stack">
           <p className="small">
             Piensa en los <b>últimos 3 meses</b>. Si no lo sabes exacto, pon un número aproximado.
+          </p>
+          <p className="small midas-next">
+            🌙 <b>Si la migraña fue por la noche</b>, cuenta el día siguiente si por ella no pudiste trabajar, hacer las cosas de casa
+            o tus planes, o los hiciste a medio gas.
           </p>
           {MIDAS_QUESTIONS.map((m, i) => (
             <label key={i} className="field midas-q">

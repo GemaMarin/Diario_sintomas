@@ -298,9 +298,18 @@ export function midasAB(attacks: Attack[], date: string) {
   const to = addDays(parseDayKey(date), 1);
   const r = { from: addDays(to, -90), to };
   const painful = attacks.filter((a) => inRange(a, r) && a.kind !== 'aura_only');
+  // Episodios que empiezan de noche o de madrugada (21:00–6:59).
+  const night = painful.filter((a) => {
+    const h = new Date(a.startedAt).getHours();
+    return h >= 21 || h < 7;
+  }).length;
   return {
     a: headacheDaySet(attacks, r).size,
     b: painful.length ? painful.reduce((s, a) => s + a.intensity, 0) / painful.length : null,
+    episodes: painful.length,
+    night,
+    /** La mayoría (y al menos 3) de los episodios empiezan de noche: el MIDAS puede infraestimar su impacto. */
+    mostlyNight: painful.length >= 3 && night / painful.length >= 0.5,
   };
 }
 
