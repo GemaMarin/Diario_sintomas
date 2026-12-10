@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { emptyAttack, useApp } from '../lib/AppData';
-import { dayKey, formatDateLong, formatDuration, formatTime, minutesBetween, startOfDay } from '../lib/dates';
+import { formatDateLong, formatDuration, formatTime, minutesBetween, startOfDay } from '../lib/dates';
 import { fmt1, lastDays, summarize } from '../lib/stats';
 import { AttackItem } from '../components/AttackItem';
 import { Icon } from '../components/Icon';
 import { intensityWord, PainFace } from '../components/Intensity';
-import { SectionTitle } from '../components/SectionTitle';
 import { DayCheck } from '../components/DayCheck';
-import type { DayLog } from '../lib/types';
 
 function useNow(intervalMs = 30000) {
   const [now, setNow] = useState(() => new Date());
@@ -20,12 +18,10 @@ function useNow(intervalMs = 30000) {
 }
 
 export function Home() {
-  const { attacks, ongoing, settings, saveAttack, mode, days, saveDay, toast } = useApp();
+  const { attacks, ongoing, settings, saveAttack, mode, toast } = useApp();
   const nav = useNavigate();
   const now = useNow();
   const s30 = summarize(attacks, settings, lastDays(30, now));
-  const today = dayKey(now);
-  const todayLog: DayLog = days.get(today) ?? { date: today };
 
   const startNow = () => {
     const a = emptyAttack(new Date());
@@ -117,35 +113,6 @@ export function Home() {
           </span>
         </div>
       )}
-
-      <section className="card stack">
-        <SectionTitle
-          emoji="🌙"
-          tone="lavender"
-          title="Registro de hoy"
-          subtitle="Ayuda a encontrar qué te provoca las migrañas"
-          right={
-            <Link to={`/dia/${today}`} className="btn ghost">
-              Más
-            </Link>
-          }
-        />
-        <div className="stack" style={{ gap: 8 }}>
-          <span className="small muted">¿Cuántas horas dormiste anoche?</span>
-          <div className="chips">
-            {[4, 5, 6, 7, 8, 9].map((h) => (
-              <button
-                key={h}
-                className="chip"
-                aria-pressed={todayLog.sleepHours === h}
-                onClick={() => saveDay({ ...todayLog, sleepHours: todayLog.sleepHours === h ? null : h })}
-              >
-                {h === 4 ? '≤4' : h === 9 ? '9+' : h} h
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
 
       <section className="stack">
         <h2>Últimos 30 días</h2>

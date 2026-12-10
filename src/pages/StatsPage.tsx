@@ -269,7 +269,7 @@ export function StatsPage() {
             . {sleep.shortSleepAttacks} de {sleep.attackDaysWithData} fueron tras dormir menos de 6 h.
           </p>
         ) : (
-          <p className="muted small">😴 Apunta las horas de sueño en «Registro de hoy» para ver si influyen.</p>
+          <p className="muted small">😴 Si quieres ver si el sueño influye, apunta las horas dormidas en Historial (toca un día → «Registro del día»).</p>
         )}
         {withWeather.length > 0 ? (
           <p>
