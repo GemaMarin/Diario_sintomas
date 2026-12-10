@@ -11,12 +11,12 @@
  * (archivo firestore.rules), que solo permiten a cada usuaria leer sus propios datos.
  */
 export const firebaseConfig = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: '',
+  apiKey: 'AIzaSyAZwrzwKSTRrJZNeNAjbItDNcdrk9iB7Rs',
+  authDomain: 'diario-migranas-2ac7d.firebaseapp.com',
+  projectId: 'diario-migranas-2ac7d',
+  storageBucket: 'diario-migranas-2ac7d.firebasestorage.app',
+  messagingSenderId: '819209020729',
+  appId: '1:819209020729:web:b7b3c008628378664bf4e8',
 };
 
 export const isFirebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
