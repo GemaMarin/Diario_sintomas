@@ -14,7 +14,6 @@ import {
   inRange,
   medDaySets,
   medStats,
-  periodInsight,
   sleepInsight,
   summarize,
   type Range,
@@ -319,18 +318,16 @@ export function buildReport(o: ReportOptions): jsPDF {
   });
   y = lastY() + 6;
 
-  // ---- Sueño y ciclo
+  // ---- Sueño
   const sl = sleepInsight(attacks, days, range);
-  const pi = settings.trackPeriod ? periodInsight(attacks, days, range) : null;
-  if (sl.attackDaysWithData || pi) {
-    heading('Sueño y ciclo menstrual');
+  if (sl.attackDaysWithData) {
+    heading('Sueño');
     if (sl.attackDaysWithData)
       para(
         `Horas de sueño la noche anterior a un episodio: media ${fmt1(sl.avgSleepBeforeAttack)} h (resto de días registrados: ${fmt1(
           sl.avgSleepOtherDays,
         )} h). ${sl.shortSleepAttacks} de ${sl.attackDaysWithData} episodios con dato de sueño fueron tras dormir menos de 6 h.`,
       );
-    if (pi) para(`${pi.related} de ${pi.total} episodios comenzaron durante la menstruación o en los 2 días anteriores/posteriores.`);
     y += 2;
   }
 

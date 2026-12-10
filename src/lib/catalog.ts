@@ -84,7 +84,6 @@ export const TRIGGERS: Option[] = [
   { id: 'sleep_more', label: 'Dormir demasiado', icon: '🛌' },
   { id: 'stress', label: 'Estrés / nervios', icon: '😣' },
   { id: 'relax', label: 'Bajón tras estrés', icon: '😮‍💨' },
-  { id: 'period', label: 'Menstruación', icon: '🩸' },
   { id: 'hormones', label: 'Cambios hormonales', icon: '🔁' },
   { id: 'skipped_meal', label: 'Saltarse una comida', icon: '🍽️' },
   { id: 'dehydration', label: 'Beber poca agua', icon: '🚰' },

@@ -47,7 +47,7 @@ function Stepper({ value, onChange, unit }: { value: number | null | undefined; 
 export function DayLogPage() {
   const { date = dayKey(new Date()) } = useParams();
   const nav = useNavigate();
-  const { days, saveDay, settings, attacks } = useApp();
+  const { days, saveDay, attacks } = useApp();
   const stored = days.get(date);
   const [d, setD] = useState<DayLog>(stored ?? { date });
   const [notes, setNotes] = useState(stored?.notes ?? '');
@@ -120,12 +120,6 @@ export function DayLogPage() {
 
       <section className="card stack">
         <SectionTitle emoji="🗒️" tone="mint" title="Otros" />
-        {settings.trackPeriod && (
-          <label className="switch">
-            <input type="checkbox" checked={!!d.period} onChange={(e) => set({ period: e.target.checked })} />
-            Regla
-          </label>
-        )}
         <label className="switch">
           <input type="checkbox" checked={!!d.skippedMeal} onChange={(e) => set({ skippedMeal: e.target.checked })} />
           Me salté alguna comida

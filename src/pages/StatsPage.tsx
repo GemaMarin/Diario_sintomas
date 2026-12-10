@@ -10,7 +10,6 @@ import {
   lastDays,
   medStats,
   monthlyBuckets,
-  periodInsight,
   preventiveComparisons,
   recordedDays,
   sleepInsight,
@@ -39,7 +38,6 @@ export function StatsPage() {
   const monthly = monthlyBuckets(attacks, settings, 12);
   const meds = medStats(list);
   const sleep = sleepInsight(attacks, days, range);
-  const period = settings.trackPeriod ? periodInsight(attacks, days, range) : null;
   const toData = (rows: { label: string; count: number }[]) => rows.map((r) => ({ label: r.label, value: r.count }));
   const withWeather = list.filter((a) => a.weather?.pressureChange24h != null);
   const rec = recordedDays(attacks, days, range);
@@ -273,14 +271,6 @@ export function StatsPage() {
         ) : (
           <p className="muted small">😴 Apunta las horas de sueño en «Registro de hoy» para ver si influyen.</p>
         )}
-        {settings.trackPeriod &&
-          (period ? (
-            <p>
-              🩸 <b>{period.related}</b> de {period.total} episodios empezaron durante la regla o 2 días antes/después.
-            </p>
-          ) : (
-            <p className="muted small">🩸 Marca los días de regla para ver si hay relación.</p>
-          ))}
         {withWeather.length > 0 ? (
           <p>
             🌦️ En <b>{bigDrops}</b> de {withWeather.length} episodios con datos del tiempo la presión atmosférica cambió 6 hPa o más

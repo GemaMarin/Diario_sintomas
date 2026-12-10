@@ -413,7 +413,6 @@ function StepTriggers({
   const suggestions: { id: string; why: string }[] = [];
   if (today?.sleepHours != null && today.sleepHours < 6) suggestions.push({ id: 'sleep_less', why: `dormiste ${today.sleepHours} h` });
   if (today?.sleepHours != null && today.sleepHours >= 10) suggestions.push({ id: 'sleep_more', why: `dormiste ${today.sleepHours} h` });
-  if (today?.period) suggestions.push({ id: 'period', why: 'tenías la regla' });
   if (today?.stress != null && today.stress >= 4) suggestions.push({ id: 'stress', why: 'apuntaste estrés alto' });
   if (today?.skippedMeal) suggestions.push({ id: 'skipped_meal', why: 'te saltaste una comida' });
   if (today?.alcohol || yesterday?.alcohol) suggestions.push({ id: 'alcohol', why: 'apuntaste alcohol' });

@@ -145,12 +145,6 @@ export function Home() {
             ))}
           </div>
         </div>
-        {settings.trackPeriod && (
-          <label className="switch">
-            <input type="checkbox" checked={!!todayLog.period} onChange={(e) => saveDay({ ...todayLog, period: e.target.checked })} />
-            Tengo la regla hoy
-          </label>
-        )}
       </section>
 
       <section className="stack">

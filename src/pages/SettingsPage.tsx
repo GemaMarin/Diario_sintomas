@@ -93,10 +93,6 @@ export function SettingsPage() {
           </div>
         </div>
         <label className="switch">
-          <input type="checkbox" checked={settings.trackPeriod} onChange={(e) => updateSettings({ trackPeriod: e.target.checked })} />
-          Registrar la regla (para ver si influye)
-        </label>
-        <label className="switch">
           <input type="checkbox" checked={settings.weatherEnabled} onChange={(e) => updateSettings({ weatherEnabled: e.target.checked })} />
           Guardar el tiempo (presión, temperatura) en cada episodio
         </label>

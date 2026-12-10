@@ -93,7 +93,6 @@ export interface Settings {
   meds: CustomMed[];
   hidden: string[]; // ids de opciones predeterminadas ocultadas
   weatherEnabled: boolean;
-  trackPeriod: boolean;
   fontScale: 1 | 1.15 | 1.3;
   /** Respuestas del cuestionario MIDAS, la más reciente al final. */
   midas?: MidasResult[];
@@ -107,7 +106,6 @@ export const DEFAULT_SETTINGS: Settings = {
   meds: [],
   hidden: [],
   weatherEnabled: true,
-  trackPeriod: true,
   fontScale: 1.15,
 };
 

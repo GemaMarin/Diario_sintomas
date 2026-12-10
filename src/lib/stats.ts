@@ -160,17 +160,6 @@ export function sleepInsight(attacks: Attack[], days: Map<string, DayLog>, r: Ra
   };
 }
 
-/** Episodios que empezaron durante la regla o ±2 días. */
-export function periodInsight(attacks: Attack[], days: Map<string, DayLog>, r: Range) {
-  const list = attacks.filter((a) => inRange(a, r));
-  const periodDays = [...days.values()].filter((d) => d.period).map((d) => d.date);
-  if (!periodDays.length) return null;
-  const near = new Set<string>();
-  for (const k of periodDays) for (let i = -2; i <= 2; i++) near.add(dayKey(addDays(parseDayKey(k), i)));
-  const related = list.filter((a) => near.has(dayKey(a.startedAt))).length;
-  return { total: list.length, related };
-}
-
 export interface Summary {
   range: Range;
   attacks: Attack[];

@@ -14,15 +14,15 @@ App personal (instalable en el móvil) para registrar migrañas, sus posibles ca
   - medicación con hora, dosis y si hizo efecto;
   - qué ayudó e impacto en el día;
   - notas.
-- **Registro diario**: horas y calidad del sueño, estrés, agua, café, regla, comidas saltadas, alcohol y ejercicio.
+- **Registro diario**: horas y calidad del sueño, estrés, agua, café, comidas saltadas, alcohol y ejercicio.
 - **Tiempo automático**: temperatura, humedad, presión y su cambio en 24 h al empezar el episodio. Usa Open-Meteo, que es gratuito y no necesita clave.
-- **Historial**: calendario coloreado por intensidad, con marcas de medicación y regla, y vista en lista.
+- **Historial**: calendario coloreado por intensidad, con marcas de medicación y días sin dolor, y vista en lista.
 - **Análisis**:
   - días con dolor y con medicación al mes;
   - desencadenantes, síntomas y zonas más frecuentes;
   - eficacia de cada medicamento;
   - hora del día y día de la semana;
-  - relación con el sueño, la regla y la presión atmosférica.
+  - relación con el sueño y la presión atmosférica.
 - **Avisos orientativos** de uso excesivo de medicación y de migraña crónica, según los umbrales de la Clasificación Internacional de Cefaleas (ICHD-3).
 - **Informe PDF** del periodo que elijas, que se puede compartir directamente por WhatsApp o correo. También se exporta a **Excel (CSV)**.
 - **Copia de seguridad** descargable (JSON) e importación.

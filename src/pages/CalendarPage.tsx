@@ -98,13 +98,12 @@ function MonthView() {
               k === sel ? 'sel' : '',
               k > today ? 'future' : '',
             ].join(' ');
-            const label = `${formatDateLong(parseDayKey(k))}${inten != null ? `, dolor ${inten}` : ''}${meds.has(k) ? ', medicación' : ''}${log?.period ? ', regla' : ''}${inten == null && log?.noPain ? ', sin dolor' : ''}`;
+            const label = `${formatDateLong(parseDayKey(k))}${inten != null ? `, dolor ${inten}` : ''}${meds.has(k) ? ', medicación' : ''}${inten == null && log?.noPain ? ', sin dolor' : ''}`;
             return (
               <button key={k} className={cls} onClick={() => setSel(k)} aria-label={label} aria-pressed={k === sel}>
                 {Number(k.slice(8))}
                 <span className="marks">
                   {meds.has(k) && <i className="mark med" />}
-                  {settings.trackPeriod && log?.period && <i className="mark period" />}
                 </span>
               </button>
             );
@@ -129,11 +128,6 @@ function MonthView() {
           <span>
             <i className="dot med" /> Medicación
           </span>
-          {settings.trackPeriod && (
-            <span>
-              <i className="dot period" /> Regla
-            </span>
-          )}
         </div>
       </section>
 
@@ -143,11 +137,10 @@ function MonthView() {
           <AttackItem key={a.id} a={a} />
         ))}
         {selAttacks.length === 0 && <p className="muted">{selLog?.noPain ? '✅ Apuntado como día sin dolor.' : 'Sin migraña este día.'}</p>}
-        {selLog && (selLog.sleepHours != null || selLog.stress != null || selLog.period || selLog.notes) && (
+        {selLog && (selLog.sleepHours != null || selLog.stress != null || selLog.notes) && (
           <div className="card small">
             {selLog.sleepHours != null && <span>😴 {selLog.sleepHours} h de sueño · </span>}
             {selLog.stress != null && <span>😣 estrés {selLog.stress}/5 · </span>}
-            {selLog.period && <span>🩸 regla · </span>}
             {selLog.notes && <span>📝 {selLog.notes}</span>}
           </div>
         )}
