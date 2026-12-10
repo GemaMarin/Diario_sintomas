@@ -93,12 +93,12 @@ function MonthView() {
             const inten = maxByDay.get(k);
             const log = days.get(k);
             const cls = [
-              inten != null ? intensityClass(inten) : '',
+              inten != null ? intensityClass(inten) : log?.noPain ? 'nopain' : '',
               k === today ? 'today' : '',
               k === sel ? 'sel' : '',
               k > today ? 'future' : '',
             ].join(' ');
-            const label = `${formatDateLong(parseDayKey(k))}${inten != null ? `, dolor ${inten}` : ''}${meds.has(k) ? ', medicación' : ''}${log?.period ? ', regla' : ''}`;
+            const label = `${formatDateLong(parseDayKey(k))}${inten != null ? `, dolor ${inten}` : ''}${meds.has(k) ? ', medicación' : ''}${log?.period ? ', regla' : ''}${inten == null && log?.noPain ? ', sin dolor' : ''}`;
             return (
               <button key={k} className={cls} onClick={() => setSel(k)} aria-label={label} aria-pressed={k === sel}>
                 {Number(k.slice(8))}
@@ -124,6 +124,9 @@ function MonthView() {
             <i className="i-4" /> Muy fuerte
           </span>
           <span>
+            <i className="nopain" /> Sin dolor
+          </span>
+          <span>
             <i className="dot med" /> Medicación
           </span>
           {settings.trackPeriod && (
@@ -139,7 +142,7 @@ function MonthView() {
         {selAttacks.map((a) => (
           <AttackItem key={a.id} a={a} />
         ))}
-        {selAttacks.length === 0 && <p className="muted">Sin migraña este día.</p>}
+        {selAttacks.length === 0 && <p className="muted">{selLog?.noPain ? '✅ Apuntado como día sin dolor.' : 'Sin migraña este día.'}</p>}
         {selLog && (selLog.sleepHours != null || selLog.stress != null || selLog.period || selLog.notes) && (
           <div className="card small">
             {selLog.sleepHours != null && <span>😴 {selLog.sleepHours} h de sueño · </span>}

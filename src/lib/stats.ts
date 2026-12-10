@@ -238,3 +238,65 @@ export function summarize(all: Attack[], settings: Settings, r: Range): Summary 
 }
 
 export const fmt1 = (n: number | null) => (n == null ? '—' : n.toLocaleString('es-ES', { maximumFractionDigits: 1 }));
+
+/**
+ * Días apuntados en el periodo: con dolor, marcados sin dolor y sin ningún registro.
+ * Solo se cuentan los días desde el primer registro y hasta hoy.
+ */
+export function recordedDays(attacks: Attack[], days: Map<string, DayLog>, r: Range, now = new Date()) {
+  const firstKeys = [...days.keys(), ...attacks.map((a) => dayKey(a.startedAt))].sort();
+  const pain = headacheDaySet(attacks, r);
+  const todayKey = dayKey(now);
+  let noPain = 0;
+  let unrecorded = 0;
+  let total = 0;
+  if (firstKeys.length) {
+    for (let d = new Date(r.from); d < r.to; d = addDays(d, 1)) {
+      const k = dayKey(d);
+      if (k < firstKeys[0] || k > todayKey) continue;
+      total++;
+      if (pain.has(k)) continue;
+      if (days.get(k)?.noPain) noPain++;
+      else unrecorded++;
+    }
+  }
+  return { total, painDays: pain.size, noPain, unrecorded };
+}
+
+export interface PreventiveCompare {
+  med: CustomMed;
+  /** Días con dolor por mes en los 90 días previos al inicio. */
+  before: number | null;
+  /** Días con dolor por mes desde el inicio (máximo los últimos 90 días). */
+  after: number | null;
+  daysOn: number;
+}
+
+/** Compara los días con dolor al mes antes y después de empezar cada preventivo. */
+export function preventiveComparisons(attacks: Attack[], settings: Settings, now = new Date()): PreventiveCompare[] {
+  const today = lastDays(1, now).to;
+  return settings.meds
+    .filter((m) => m.kind === 'preventive' && m.startedOn)
+    .map((med) => {
+      const start = parseDayKey(med.startedOn!);
+      const daysOn = Math.max(0, Math.round((today.getTime() - start.getTime()) / 86400000));
+      const firstRecord = attacks.length ? parseDayKey(dayKey(attacks[attacks.length - 1].startedAt)) : null;
+      const beforeFrom = addDays(start, -90);
+      const bFrom = firstRecord && firstRecord > beforeFrom ? firstRecord : beforeFrom;
+      const bDays = Math.round((start.getTime() - bFrom.getTime()) / 86400000);
+      const before = bDays >= 14 ? (headacheDaySet(attacks, { from: bFrom, to: start }).size / bDays) * 30 : null;
+      const aFrom = daysOn > 90 ? addDays(today, -90) : start;
+      const aDays = Math.min(daysOn, 90);
+      const after = aDays >= 14 ? (headacheDaySet(attacks, { from: aFrom, to: today }).size / aDays) * 30 : null;
+      return { med, before, after, daysOn };
+    });
+}
+
+/** Puntuación MIDAS y grado de discapacidad (I–IV). */
+export function midasScore(answers: number[]) {
+  const score = answers.reduce((s, n) => s + (Number.isFinite(n) ? n : 0), 0);
+  const grade = score <= 5 ? 'I' : score <= 10 ? 'II' : score <= 20 ? 'III' : 'IV';
+  const label =
+    grade === 'I' ? 'Discapacidad mínima o nula' : grade === 'II' ? 'Discapacidad leve' : grade === 'III' ? 'Discapacidad moderada' : 'Discapacidad grave';
+  return { score, grade, label };
+}

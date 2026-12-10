@@ -10,6 +10,7 @@ import { useConfirm } from '../components/Confirm';
 import { HeadMini } from '../components/HeadMap';
 import { PainFace } from '../components/Intensity';
 import type { Attack } from '../lib/types';
+import type { StepKey } from '../lib/steps';
 
 export function AttackDetail() {
   const { id } = useParams();
@@ -46,27 +47,27 @@ export function AttackDetail() {
     const now = new Date().toISOString();
     const ended = { ...a, endedAt: now, updatedAt: now };
     saveAttack(ended);
-    nav(`/episodio/${a.id}/editar?paso=${a.meds.length ? 5 : 6}`, { state: { attack: ended } });
+    nav(`/episodio/${a.id}/editar?paso=${a.meds.length ? 'medicacion' : 'alivio'}`, { state: { attack: ended } });
   };
-  const edit = (paso: number) => nav(`/episodio/${a.id}/editar?paso=${paso}`, { state: { attack: a } });
+  const edit = (paso: StepKey) => nav(`/episodio/${a.id}/editar?paso=${paso}`, { state: { attack: a } });
 
-  const rows: { label: string; value: string; paso: number }[] = [
-    ...(a.locations.length ? [] : [{ label: 'Dónde duele', value: '—', paso: 2 }]),
-    { label: 'Tipo de dolor', value: list('pain', a.painTypes), paso: 2 },
-    { label: 'Síntomas', value: list('symptom', a.symptoms), paso: 3 },
-    { label: 'Aura', value: list('aura', a.aura), paso: 3 },
-    { label: 'Posibles causas', value: list('trigger', a.triggers), paso: 4 },
+  const rows: { label: string; value: string; paso: StepKey }[] = [
+    ...(a.locations.length ? [] : [{ label: 'Dónde duele', value: '—', paso: 'donde' as const }]),
+    { label: 'Tipo de dolor', value: list('pain', a.painTypes), paso: 'donde' },
+    { label: 'Síntomas', value: list('symptom', a.symptoms), paso: 'sintomas' },
+    { label: 'Aura', value: list('aura', a.aura), paso: 'sintomas' },
+    { label: 'Posibles causas', value: list('trigger', a.triggers), paso: 'causas' },
     {
       label: 'Medicación',
       value: a.meds.length
         ? a.meds.map((m) => `${m.name}${m.dose ? ` ${m.dose}` : ''} a las ${formatTime(m.takenAt)}: ${effectLabel(m.effect).toLowerCase()}`).join('\n')
         : '—',
-      paso: 5,
+      paso: 'medicacion',
     },
-    { label: 'Qué ayudó', value: list('relief', a.reliefs), paso: 6 },
-    { label: 'Impacto', value: `${impactLabel(a.impact)}${a.missedActivity ? ' · dejó actividades' : ''}`, paso: 6 },
-    { label: 'Lugar', value: a.place ? labelOf('place', a.place) : '—', paso: 0 },
-    { label: 'Notas', value: a.notes || '—', paso: 7 },
+    { label: 'Qué ayudó', value: list('relief', a.reliefs), paso: 'alivio' },
+    { label: 'Impacto', value: `${impactLabel(a.impact)}${a.missedActivity ? ' · dejó actividades' : ''}`, paso: 'alivio' },
+    { label: 'Lugar', value: a.place ? labelOf('place', a.place) : '—', paso: 'cuando' },
+    { label: 'Notas', value: a.notes || '—', paso: 'notas' },
   ];
 
   return (
@@ -93,7 +94,7 @@ export function AttackDetail() {
       )}
 
       {a.locations.length > 0 && (
-        <button className="card" style={{ border: 0, cursor: 'pointer', textAlign: 'left', color: 'inherit' }} onClick={() => edit(2)} aria-label="Cambiar dónde duele">
+        <button className="card" style={{ border: 0, cursor: 'pointer', textAlign: 'left', color: 'inherit' }} onClick={() => edit('donde')} aria-label="Cambiar dónde duele">
           <SectionTitle emoji="🎯" tone="rose" title="Dónde duele" subtitle={list('zone', a.locations)} />
           <HeadMini zones={a.locations} />
         </button>
@@ -127,7 +128,7 @@ export function AttackDetail() {
       </section>
 
       <div className="row">
-        <button className="btn tonal block" onClick={() => edit(0)}>
+        <button className="btn tonal block" onClick={() => edit('cuando')}>
           <Icon name="edit" size={20} /> Editar
         </button>
         <button className="btn danger block" onClick={remove}>

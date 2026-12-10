@@ -1,8 +1,11 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { effectLabel, impactLabel, kindLabel, labelOf, UNKNOWN_TRIGGER } from './catalog';
-import { addDays, addMonths, dayKey, formatDate, formatDuration, formatMonth, formatTime, startOfMonth } from './dates';
+import { addDays, addMonths, dayKey, formatDate, parseDayKey, formatDuration, formatMonth, formatTime, startOfMonth } from './dates';
 import {
+  midasScore,
+  preventiveComparisons,
+  recordedDays,
   byDayPart,
   countValues,
   durationMinutes,
@@ -119,6 +122,7 @@ export function buildReport(o: ReportOptions): jsPDF {
   y += 8;
 
   // ---- Resumen
+  const rec = recordedDays(attacks, days, range);
   heading('Resumen del periodo');
   autoTable(doc, {
     ...tableBase,
@@ -136,6 +140,9 @@ export function buildReport(o: ReportOptions): jsPDF {
       ['Duración media / máxima', `${s.avgDuration != null ? formatDuration(s.avgDuration) : '—'} / ${s.maxDuration != null ? formatDuration(s.maxDuration) : '—'}`],
       ['Días con limitación importante (cama / dejó actividades)', String(s.disablingDays)],
       ['Episodios con aura', String(s.auraCount)],
+      ...(rec.noPain || rec.unrecorded
+        ? [['Días apuntados sin dolor / sin ningún registro', `${rec.noPain} / ${rec.unrecorded}  (de ${rec.total} días)`]]
+        : []),
     ].map((r) => r.map(safe)),
   });
   y = lastY() + 4;
@@ -243,13 +250,45 @@ export function buildReport(o: ReportOptions): jsPDF {
     y = lastY() + 6;
   } else para('No se registró medicación en este periodo.');
 
-  if (settings.meds.some((m) => m.kind === 'preventive'))
+  if (settings.meds.some((m) => m.kind === 'preventive')) {
     para(
       `Tratamiento preventivo indicado en la app: ${settings.meds
         .filter((m) => m.kind === 'preventive')
-        .map((m) => `${m.name}${m.dose ? ` ${m.dose}` : ''}`)
+        .map((m) => `${m.name}${m.dose ? ` ${m.dose}` : ''}${m.startedOn ? ` (desde el ${formatDate(parseDayKey(m.startedOn))})` : ''}`)
         .join(', ')}.`,
     );
+    for (const c of preventiveComparisons(attacks, settings))
+      if (c.before != null && c.after != null)
+        para(
+          `${c.med.name}: ${fmt1(c.before)} días con dolor/mes en los 90 días previos frente a ${fmt1(c.after)} días/mes desde el inicio (${c.daysOn} días de tratamiento; últimos 90 días como máximo).`,
+        );
+  }
+
+  // ---- MIDAS
+  const midas = settings.midas?.[settings.midas.length - 1];
+  if (midas) {
+    const m = midasScore(midas.answers);
+    heading('Cuestionario MIDAS (últimos 3 meses)');
+    const qs = [
+      'Días de ausencia al trabajo / estudios',
+      'Días con rendimiento laboral o escolar reducido a la mitad o menos',
+      'Días sin poder hacer las tareas domésticas',
+      'Días con tareas domésticas reducidas a la mitad o menos',
+      'Días sin actividades familiares, sociales o de ocio',
+    ];
+    autoTable(doc, {
+      ...tableBase,
+      startY: y,
+      theme: 'grid',
+      head: [[safe(`Respondido el ${formatDate(parseDayKey(midas.date))}`), 'Días']],
+      body: [...qs.map((q, i) => [safe(q), String(midas.answers[i] ?? 0)]), [safe(`Puntuación total · Grado ${m.grade}: ${m.label}`), String(m.score)]],
+      columnStyles: { 1: { halign: 'right', cellWidth: 20 } },
+      didParseCell: (d) => {
+        if (d.section === 'body' && d.row.index === qs.length) d.cell.styles.fontStyle = 'bold';
+      },
+    });
+    y = lastY() + 6;
+  }
 
   // ---- Características
   const pct = (n: number) => (list.length ? ` (${Math.round((n / list.length) * 100)} %)` : '');

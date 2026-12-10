@@ -61,6 +61,8 @@ export interface DayLog {
   skippedMeal?: boolean;
   alcohol?: boolean;
   notes?: string;
+  /** Marcado expresamente como «hoy no me ha dolido». */
+  noPain?: boolean;
   updatedAt?: string;
 }
 
@@ -69,6 +71,16 @@ export interface CustomMed {
   dose?: string;
   /** clase farmacológica para el cómputo de abuso de medicación */
   kind: 'analgesic' | 'triptan' | 'preventive' | 'other';
+  /** Solo preventivos: día en que se empezó a tomar (YYYY-MM-DD). */
+  startedOn?: string;
+}
+
+/** Cuestionario MIDAS (discapacidad por migraña en los últimos 3 meses). */
+export interface MidasResult {
+  /** Día en que se respondió (YYYY-MM-DD). */
+  date: string;
+  /** Días respondidos a las 5 preguntas. */
+  answers: number[];
 }
 
 export interface Settings {
@@ -83,6 +95,8 @@ export interface Settings {
   weatherEnabled: boolean;
   trackPeriod: boolean;
   fontScale: 1 | 1.15 | 1.3;
+  /** Respuestas del cuestionario MIDAS, la más reciente al final. */
+  midas?: MidasResult[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {

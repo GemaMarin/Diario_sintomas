@@ -25,8 +25,8 @@ import { HeadMap } from '../components/HeadMap';
 import { IntensityPicker } from '../components/Intensity';
 import { Icon } from '../components/Icon';
 import { SectionTitle } from '../components/SectionTitle';
+import { QUICK_STEPS, STEPS, stepIndex } from '../lib/steps';
 
-const STEPS = ['Cuándo', 'Intensidad', 'Dónde', 'Síntomas', 'Causas', 'Medicación', 'Alivio', 'Notas'];
 
 export function AttackForm() {
   const { id } = useParams();
@@ -50,7 +50,18 @@ export function AttackForm() {
     const end = new Date(start.getTime() + 2 * 3600_000);
     return { ...emptyAttack(start), endedAt: (end > now ? now : end).toISOString() };
   });
-  const [step, setStep] = useState(() => Math.min(STEPS.length - 1, Math.max(0, Number(params.get('paso') ?? 0))));
+  const [step, setStep] = useState(() => stepIndex(params.get('paso')));
+  // Modo rápido: solo los 4 primeros pasos, salvo que se pida un paso de detalle o el episodio ya tenga detalles.
+  const [expanded, setExpanded] = useState(
+    () =>
+      stepIndex(params.get('paso')) >= QUICK_STEPS ||
+      Boolean(
+        existing &&
+          (existing.symptoms.length || existing.aura.length || existing.triggers.length || existing.reliefs.length || existing.impact || existing.notes),
+      ),
+  );
+  const total = expanded ? STEPS.length : QUICK_STEPS;
+  const shownSteps = STEPS.slice(0, total);
   const savedOnce = useRef(Boolean(existing));
   const latest = useRef(a);
   latest.current = a;
@@ -132,7 +143,7 @@ export function AttackForm() {
         </button>
         <div style={{ flex: 1 }}>
           <div className="step-title">
-            Paso {step + 1} de {STEPS.length}
+            Paso {step + 1} de {total}
           </div>
           <h1 style={{ fontSize: '1.375rem', lineHeight: '1.75rem' }}>{existing || savedOnce.current ? 'Episodio' : 'Nueva migraña'}</h1>
         </div>
@@ -141,12 +152,12 @@ export function AttackForm() {
         </button>
       </header>
       <div className="progress" aria-hidden>
-        <div style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
+        <div style={{ width: `${((step + 1) / total) * 100}%` }} />
       </div>
       <nav className="steps-dots" aria-label="Pasos">
-        {STEPS.map((s, i) => (
-          <button key={s} aria-current={i === step ? 'step' : undefined} onClick={() => go(i)}>
-            {i + 1}. {s}
+        {shownSteps.map((s, i) => (
+          <button key={s.key} aria-current={i === step ? 'step' : undefined} onClick={() => go(i)}>
+            {i + 1}. {s.label}
           </button>
         ))}
       </nav>
@@ -178,7 +189,7 @@ export function AttackForm() {
         </>
       )}
 
-      {step === 3 && (
+      {step === 4 && (
         <>
           <section className="card stack">
             <SectionTitle emoji="🤢" tone="mint" title="¿Qué otros síntomas tienes?" />
@@ -200,9 +211,32 @@ export function AttackForm() {
         </>
       )}
 
-      {step === 4 && <StepTriggers a={a} set={set} days={days} visible={visible} />}
+      {step === 5 && <StepTriggers a={a} set={set} days={days} visible={visible} />}
 
-      {step === 5 && <StepMeds a={a} set={set} />}
+      {step === 3 && (
+        <>
+          <StepMeds a={a} set={set} />
+          {!expanded && (
+            <section className="card more-details stack">
+              <SectionTitle
+                emoji="✍️"
+                tone="mint"
+                title="¿Quieres añadir más detalles?"
+                subtitle="Síntomas, qué pudo provocarlo, qué te alivió y notas. Puedes hacerlo ahora o más tarde."
+              />
+              <button
+                className="btn tonal block"
+                onClick={() => {
+                  setExpanded(true);
+                  go(4);
+                }}
+              >
+                <Icon name="add" /> Añadir más detalles
+              </button>
+            </section>
+          )}
+        </>
+      )}
 
       {step === 6 && (
         <>
@@ -279,7 +313,7 @@ export function AttackForm() {
               </>
             )}
           </button>
-          {step < STEPS.length - 1 ? (
+          {step < total - 1 ? (
             <button className="btn primary" onClick={() => go(step + 1)} disabled={blocked}>
               Siguiente <Icon name="chevronRight" />
             </button>

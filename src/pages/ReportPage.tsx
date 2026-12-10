@@ -7,6 +7,7 @@ import { attacksCsv, downloadBlob, shareOrDownload } from '../lib/exporters';
 import { SectionTitle } from '../components/SectionTitle';
 import { TopBar } from '../components/TopBar';
 import { Icon } from '../components/Icon';
+import { MidasCard } from '../components/Midas';
 
 const PRESETS = [
   { days: 30, label: '1 mes' },
@@ -121,6 +122,8 @@ export function ReportPage() {
           </div>
         </div>
       </section>
+
+      <MidasCard />
 
       <button className="btn primary big block" disabled={busy} onClick={() => make(true)}>
         <Icon name="share" /> {busy ? 'Creando PDF…' : 'Crear y compartir PDF'}

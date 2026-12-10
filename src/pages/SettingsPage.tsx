@@ -184,13 +184,15 @@ function MedsEditor() {
   const [name, setName] = useState('');
   const [dose, setDose] = useState('');
   const [kind, setKind] = useState<CustomMed['kind']>('triptan');
+  const [startedOn, setStartedOn] = useState('');
 
   const add = () => {
     const n = name.trim();
     if (!n) return;
-    updateSettings({ meds: [...settings.meds.filter((m) => m.name.toLowerCase() !== n.toLowerCase()), { name: n, dose: dose.trim() || undefined, kind }] });
+    updateSettings({ meds: [...settings.meds.filter((m) => m.name.toLowerCase() !== n.toLowerCase()), { name: n, dose: dose.trim() || undefined, kind, startedOn: kind === 'preventive' && startedOn ? startedOn : undefined }] });
     setName('');
     setDose('');
+    setStartedOn('');
   };
 
   return (
@@ -205,6 +207,19 @@ function MedsEditor() {
           <div style={{ flex: 1 }}>
             <b>{m.name}</b> {m.dose && <span className="muted">{m.dose}</span>}
             <div className="small muted">{MED_KIND_LABEL[m.kind]}</div>
+            {m.kind === 'preventive' && (
+              <label className="field small" style={{ marginTop: 6 }}>
+                <span className="hint">Empecé a tomarlo el</span>
+                <input
+                  type="date"
+                  value={m.startedOn ?? ''}
+                  max={dayKey(new Date())}
+                  onChange={(e) =>
+                    updateSettings({ meds: settings.meds.map((x) => (x.name === m.name ? { ...x, startedOn: e.target.value || undefined } : x)) })
+                  }
+                />
+              </label>
+            )}
           </div>
           <button className="btn ghost" onClick={() => updateSettings({ meds: settings.meds.filter((x) => x.name !== m.name) })}>
             Quitar
@@ -223,6 +238,12 @@ function MedsEditor() {
             ))}
           </select>
         </div>
+        {kind === 'preventive' && (
+          <label className="field">
+            <span className="hint">¿Cuándo empezaste a tomarlo? (para ver si funciona)</span>
+            <input type="date" value={startedOn} max={dayKey(new Date())} onChange={(e) => setStartedOn(e.target.value)} />
+          </label>
+        )}
         <button className="btn tonal block" onClick={add} disabled={!name.trim()}>
           <Icon name="add" /> Añadir medicamento
         </button>

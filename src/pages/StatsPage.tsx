@@ -11,6 +11,8 @@ import {
   medStats,
   monthlyBuckets,
   periodInsight,
+  preventiveComparisons,
+  recordedDays,
   sleepInsight,
   summarize,
 } from '../lib/stats';
@@ -40,6 +42,8 @@ export function StatsPage() {
   const period = settings.trackPeriod ? periodInsight(attacks, days, range) : null;
   const toData = (rows: { label: string; count: number }[]) => rows.map((r) => ({ label: r.label, value: r.count }));
   const withWeather = list.filter((a) => a.weather?.pressureChange24h != null);
+  const rec = recordedDays(attacks, days, range);
+  const prevs = preventiveComparisons(attacks, settings);
   const bigDrops = withWeather.filter((a) => Math.abs(a.weather!.pressureChange24h!) >= 6).length;
 
   return (
@@ -89,6 +93,62 @@ export function StatsPage() {
           <div className="sub">cama o dejó actividades</div>
         </div>
       </div>
+
+      {rec.total > 0 && (
+        <p className="small muted center record-line">
+          De {rec.total} días: <b>{rec.painDays}</b> con dolor · <b>{rec.noPain}</b> sin dolor ✅
+          {rec.unrecorded > 0 && (
+            <>
+              {' '}
+              · <b>{rec.unrecorded}</b> sin apuntar
+            </>
+          )}
+        </p>
+      )}
+
+      {prevs.map((c) => (
+        <section className="card stack" key={c.med.name}>
+          <SectionTitle
+            emoji="🛡️"
+            tone="sky"
+            title={`¿Funciona ${c.med.name}?`}
+            subtitle={`Tratamiento preventivo · lo tomas desde hace ${c.daysOn} ${c.daysOn === 1 ? 'día' : 'días'}`}
+          />
+          {c.before != null && c.after != null ? (
+            <>
+              <div className="compare">
+                <div>
+                  <span className="label">Antes</span>
+                  <span className="value">{fmt1(c.before)}</span>
+                  <span className="sub">días con dolor/mes</span>
+                </div>
+                <span className="arrow" aria-hidden>
+                  →
+                </span>
+                <div>
+                  <span className="label">Ahora</span>
+                  <span className="value">{fmt1(c.after)}</span>
+                  <span className="sub">días con dolor/mes</span>
+                </div>
+              </div>
+              <p className="small">
+                {c.after < c.before
+                  ? `👍 ${Math.round(((c.before - c.after) / (c.before || 1)) * 100)} % menos días con dolor.`
+                  : c.after > c.before
+                    ? 'Por ahora no hay menos días con dolor.'
+                    : 'Por ahora, los mismos días con dolor.'}{' '}
+                <span className="muted">Los preventivos suelen tardar 2–3 meses en hacer efecto; coméntalo con tu médico.</span>
+              </p>
+            </>
+          ) : (
+            <p className="small muted">
+              {c.before == null
+                ? 'Faltan registros de antes de empezar el tratamiento para poder comparar.'
+                : 'Cuando lleves al menos 2 semanas tomándolo, aquí verás si tienes menos días con dolor.'}
+            </p>
+          )}
+        </section>
+      ))}
 
       {s.overuseWarning && (
         <div className="card warn small callout">

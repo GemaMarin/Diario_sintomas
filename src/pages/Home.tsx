@@ -7,6 +7,7 @@ import { AttackItem } from '../components/AttackItem';
 import { Icon } from '../components/Icon';
 import { intensityWord, PainFace } from '../components/Intensity';
 import { SectionTitle } from '../components/SectionTitle';
+import { DayCheck } from '../components/DayCheck';
 import type { DayLog } from '../lib/types';
 
 function useNow(intervalMs = 30000) {
@@ -29,7 +30,7 @@ export function Home() {
   const startNow = () => {
     const a = emptyAttack(new Date());
     saveAttack(a);
-    nav(`/episodio/${a.id}/editar?paso=1`, { state: { attack: a } });
+    nav(`/episodio/${a.id}/editar?paso=intensidad`, { state: { attack: a } });
   };
 
   const finish = () => {
@@ -38,7 +39,7 @@ export function Home() {
     const ended = { ...ongoing, endedAt: now, updatedAt: now };
     saveAttack(ended);
     toast('Apuntado el final de la migraña. ¿Qué tal fue?');
-    nav(`/episodio/${ongoing.id}/editar?paso=${ongoing.meds.length ? 5 : 6}`, { state: { attack: ended } });
+    nav(`/episodio/${ongoing.id}/editar?paso=${ongoing.meds.length ? 'medicacion' : 'alivio'}`, { state: { attack: ended } });
   };
 
   const last = attacks.find((a) => a.endedAt) ?? attacks[0];
@@ -79,10 +80,10 @@ export function Home() {
             <Icon name="checkCircle" /> Ya se me ha pasado
           </button>
           <div className="row">
-            <Link className="btn block" to={`/episodio/${ongoing.id}/editar?paso=5`}>
+            <Link className="btn block" to={`/episodio/${ongoing.id}/editar?paso=medicacion`}>
               <Icon name="medication" size={20} /> Medicación
             </Link>
-            <Link className="btn block" to={`/episodio/${ongoing.id}/editar?paso=0`}>
+            <Link className="btn block" to={`/episodio/${ongoing.id}/editar?paso=cuando`}>
               <Icon name="edit" size={20} /> Detalles
             </Link>
           </div>
@@ -102,6 +103,8 @@ export function Home() {
       <Link className="btn tonal big block" to="/nuevo">
         <Icon name="history" /> Apuntar una migraña pasada
       </Link>
+
+      <DayCheck now={now} />
 
       {daysFree != null && daysFree > 0 && (
         <div className="card row tone-mint" style={{ gap: 16, boxShadow: 'none' }}>
