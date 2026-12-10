@@ -96,8 +96,15 @@ export function Home() {
         </button>
       )}
 
-      <Link className="btn tonal big block" to="/nuevo">
-        <Icon name="history" /> Apuntar una migraña pasada
+      <Link className="past-btn" to="/nuevo">
+        <span className="past-icon" aria-hidden>
+          <CalendarArt />
+        </span>
+        <span className="hero-text">
+          <strong>Apuntar una migraña pasada</strong>
+          <small>Elige el día y la hora en que te dolió</small>
+        </span>
+        <Icon name="chevronRight" />
       </Link>
 
       <DayCheck now={now} />
@@ -166,5 +173,25 @@ export function Home() {
         )}
       </section>
     </div>
+  );
+}
+
+/** Dibujo de calendario con reloj para «Apuntar una migraña pasada». */
+function CalendarArt() {
+  return (
+    <svg viewBox="0 0 64 64" width="52" height="52">
+      <rect x="8" y="12" width="44" height="42" rx="9" fill="#fff" stroke="#c9b8f5" strokeWidth="2" />
+      <path d="M8 21a9 9 0 0 1 9-9h26a9 9 0 0 1 9 9v4H8z" fill="#8b6cf0" />
+      <rect x="19" y="7" width="4" height="10" rx="2" fill="#5b3cc4" />
+      <rect x="37" y="7" width="4" height="10" rx="2" fill="#5b3cc4" />
+      <g fill="#e4dcfb">
+        <circle cx="18" cy="33" r="3" />
+        <circle cx="28" cy="33" r="3" />
+        <circle cx="18" cy="43" r="3" />
+      </g>
+      <circle cx="28" cy="43" r="3.4" fill="#e2654d" />
+      <circle cx="46" cy="46" r="13" fill="#ffe3d6" stroke="#fff" strokeWidth="2.5" />
+      <path d="M46 39v7l4.5 3" fill="none" stroke="#bd3a2a" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }

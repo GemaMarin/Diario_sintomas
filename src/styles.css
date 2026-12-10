@@ -499,3 +499,13 @@ table.data td.num, table.data th.num { text-align: right; font-variant-numeric: 
 .midas-q { gap: 4px; }
 .btn.big.nopain-btn, .nopain-btn + .btn.big { padding-left: 12px; padding-right: 12px; white-space: nowrap; }
 .missing-days .btn.tonal.small-btn { min-width: 64px; }
+
+/* «Apuntar una migraña pasada»: tarjeta compañera del botón principal */
+.past-btn { display: flex; align-items: center; gap: 16px; width: 100%; padding: 16px 18px 16px 16px; border-radius: var(--shape-xl); background: var(--card); color: var(--md-on-surface); text-decoration: none; box-shadow: var(--card-shadow); border: 2px solid color-mix(in srgb, var(--md-primary) 22%, transparent); transition: transform 0.2s var(--motion), border-color 0.2s; }
+.past-btn:hover { border-color: color-mix(in srgb, var(--md-primary) 45%, transparent); }
+.past-btn:active { transform: scale(0.98); }
+.past-btn .past-icon { width: 76px; height: 76px; border-radius: 24px; background: linear-gradient(135deg, var(--tone-lavender), var(--tone-peach)); display: grid; place-items: center; flex-shrink: 0; }
+.past-btn .hero-text { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.past-btn strong { font-size: 1.1875rem; line-height: 1.5rem; font-weight: 600; color: var(--md-primary); }
+.past-btn small { font-size: 0.875rem; color: var(--md-on-surface-variant); }
+.past-btn > svg:last-child { color: var(--md-primary); flex-shrink: 0; }
