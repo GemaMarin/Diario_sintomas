@@ -47,7 +47,7 @@ function Stepper({ value, onChange, unit }: { value: number | null | undefined; 
 export function DayLogPage() {
   const { date = dayKey(new Date()) } = useParams();
   const nav = useNavigate();
-  const { days, saveDay, attacks } = useApp();
+  const { days, saveDay, attacks, toast } = useApp();
   const stored = days.get(date);
   const [d, setD] = useState<DayLog>(stored ?? { date });
   const [notes, setNotes] = useState(stored?.notes ?? '');
@@ -72,7 +72,7 @@ export function DayLogPage() {
   const dayAttacks = attacks.filter((a) => dayKey(a.startedAt) === date);
 
   return (
-    <div className="stack">
+    <div className="stack" style={{ paddingBottom: 90 }}>
       <TopBar title="Registro del día" back />
       <div className="row">
         <button className="icon-btn" aria-label="Día anterior" onClick={() => nav(`/dia/${prev}`, { replace: true })}>
@@ -85,7 +85,7 @@ export function DayLogPage() {
           <Icon name="chevronRight" />
         </button>
       </div>
-      <p className="small muted">Se guarda automáticamente. Rellena solo lo que quieras.</p>
+      <p className="small muted">Rellena solo lo que quieras. Todo es opcional.</p>
 
       <section className="card stack">
         <SectionTitle emoji="😴" tone="lavender" title="Sueño" subtitle="La noche anterior" />
@@ -145,6 +145,22 @@ export function DayLogPage() {
           <Icon name="add" /> Apuntar una migraña este día
         </Link>
       )}
+
+      <div className="wizard-nav">
+        <div className="inner">
+          <button
+            className="btn primary big"
+            onClick={() => {
+              if (notes !== (d.notes ?? '')) saveDay({ ...d, notes, date });
+              toast('Día guardado ✓');
+              if (window.history.length > 1) nav(-1);
+              else nav('/');
+            }}
+          >
+            <Icon name="check" /> Guardar
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

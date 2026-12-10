@@ -24,7 +24,7 @@ const NAV: { to: string; icon: IconName; iconOn: IconName; label: string }[] = [
 function BottomNav() {
   const loc = useLocation();
   // En el asistente de registro la barra inferior la ocupan los botones Atrás/Siguiente.
-  if (/\/(nuevo|editar)/.test(loc.pathname)) return null;
+  if (/\/(nuevo|editar|dia\/)/.test(loc.pathname)) return null;
   return (
     <nav className="bottom-nav" aria-label="Navegación principal">
       <div className="inner">

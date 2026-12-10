@@ -39,6 +39,29 @@ export function parseBackup(text: string): BackupFile {
   return j;
 }
 
+/**
+ * Envía el PDF por correo. En el móvil abre el menú de compartir (Gmail,
+ * Outlook…) con el archivo adjunto; en el ordenador, donde el navegador no
+ * puede adjuntar archivos, descarga el PDF y abre un correo nuevo para adjuntarlo.
+ * Devuelve cómo se hizo, para explicarlo a la usuaria.
+ */
+export async function emailReport(blob: Blob, filename: string, o: { to?: string; subject: string; body: string }) {
+  const file = new File([blob], filename, { type: blob.type });
+  if (navigator.canShare?.({ files: [file] })) {
+    if (o.to) await navigator.clipboard?.writeText(o.to).catch(() => undefined);
+    try {
+      await navigator.share({ files: [file], title: o.subject, text: o.body });
+      return 'shared' as const;
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return 'cancelled' as const;
+    }
+  }
+  downloadBlob(blob, filename);
+  const body = `${o.body}\n\n(Adjunta aquí el archivo descargado: ${filename})`;
+  window.location.href = `mailto:${encodeURIComponent(o.to ?? '')}?subject=${encodeURIComponent(o.subject)}&body=${encodeURIComponent(body)}`;
+  return 'mailto' as const;
+}
+
 const csvCell = (v: unknown) => {
   const s = v == null ? '' : String(v);
   return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;

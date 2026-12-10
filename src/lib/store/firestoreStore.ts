@@ -2,6 +2,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDocs,
   onSnapshot,
   setDoc,
   writeBatch,
@@ -59,6 +60,17 @@ export function createFirestoreStore(db: Firestore, uid: string, onError: ErrorH
         // Sin conexión no se resuelve hasta sincronizar; no bloqueamos la interfaz.
         void batch.commit().catch(fail('importar la copia'));
       }
+    },
+    deleteAll: async () => {
+      const [a, d] = await Promise.all([getDocs(attacksCol), getDocs(daysCol)]);
+      const refs = [...a.docs.map((x) => x.ref), ...d.docs.map((x) => x.ref), userDoc];
+      const commits: Promise<void>[] = [];
+      for (let i = 0; i < refs.length; i += 450) {
+        const batch = writeBatch(db);
+        refs.slice(i, i + 450).forEach((r) => batch.delete(r));
+        commits.push(batch.commit());
+      }
+      await Promise.all(commits);
     },
   };
 }

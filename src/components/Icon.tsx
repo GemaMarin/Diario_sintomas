@@ -32,11 +32,12 @@ import logout from '@material-symbols/svg-400/rounded/logout.svg?raw';
 import checkCircle from '@material-symbols/svg-400/rounded/check_circle.svg?raw';
 import schedule from '@material-symbols/svg-400/rounded/schedule.svg?raw';
 import history from '@material-symbols/svg-400/rounded/history.svg?raw';
+import mail from '@material-symbols/svg-400/rounded/mail.svg?raw';
 
 const ICONS = {
   home, homeFill, calendar, calendarFill, chart, chartFill, description, descriptionFill, settings, settingsFill,
   add, check, arrowBack, chevronLeft, chevronRight, medication, edit, del, share, download, upload, bedtime,
-  close, list, event, table, info, warning, neurology, logout, checkCircle, schedule, history,
+  close, list, event, table, info, warning, neurology, logout, checkCircle, schedule, history, mail,
 };
 
 export type IconName = keyof typeof ICONS;

@@ -31,7 +31,8 @@ function TextSetting({ label, value, onSave, placeholder }: { label: string; val
 }
 
 export function SettingsPage() {
-  const { settings, updateSettings, attacks, days, mode, user, signOut, importBackup, toast } = useApp();
+  const { settings, updateSettings, attacks, days, mode, user, signOut, importBackup, toast, deleteAllData, deleteAccount } = useApp();
+  const [deleting, setDeleting] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const confirm = useConfirm();
   const [canInstall, setCanInstall] = useState(Boolean(deferredInstall));
@@ -76,6 +77,12 @@ export function SettingsPage() {
         <TextSetting label="Nombre (aparece en el informe)" value={settings.patientName} onSave={(v) => updateSettings({ patientName: v })} />
         <TextSetting label="Año de nacimiento" value={settings.birthYear ?? ''} onSave={(v) => updateSettings({ birthYear: v })} placeholder="Opcional" />
         <TextSetting label="Médico/a o neurólogo/a" value={settings.doctorName ?? ''} onSave={(v) => updateSettings({ doctorName: v })} placeholder="Opcional" />
+        <TextSetting
+          label="Correo del médico (para enviarle el informe)"
+          value={settings.doctorEmail ?? ''}
+          onSave={(v) => updateSettings({ doctorEmail: v.trim() })}
+          placeholder="Opcional"
+        />
       </section>
 
       <MedsEditor />
@@ -179,6 +186,71 @@ export function SettingsPage() {
           </>
         ) : (
           <p className="small">Modo de prueba (sin Firebase): datos solo en este dispositivo.</p>
+        )}
+      </section>
+
+      <section className="card stack danger-zone">
+        <SectionTitle emoji="🗑️" tone="rose" title="Borrar datos" subtitle="No se puede deshacer. Si quieres conservarlos, descarga antes una copia de seguridad." />
+        <button
+          className="btn danger block"
+          disabled={deleting}
+          onClick={async () => {
+            const n = attacks.length;
+            if (
+              !(await confirm({
+                title: '¿Borrar todos tus datos?',
+                message: `Se borrarán ${n} ${n === 1 ? 'episodio' : 'episodios'}, los días apuntados, los medicamentos y los ajustes. La cuenta seguirá abierta y podrás empezar de cero.`,
+                confirmLabel: 'Sí, borrar',
+                danger: true,
+              }))
+            )
+              return;
+            if (!(await confirm({ title: '¿Seguro?', message: 'Esta acción no se puede deshacer.', confirmLabel: 'Borrar definitivamente', danger: true })))
+              return;
+            setDeleting(true);
+            try {
+              await deleteAllData();
+              toast('Datos borrados');
+            } catch (e) {
+              console.error(e);
+              toast('No se pudieron borrar los datos. Comprueba la conexión e inténtalo de nuevo.');
+            } finally {
+              setDeleting(false);
+            }
+          }}
+        >
+          <Icon name="del" /> {deleting ? 'Borrando…' : 'Borrar todos mis datos'}
+        </button>
+        {mode === 'cloud' && (
+          <button
+            className="btn danger block"
+            disabled={deleting}
+            onClick={async () => {
+              if (
+                !(await confirm({
+                  title: '¿Eliminar tu cuenta?',
+                  message: `Se borrarán todos tus datos y la cuenta de ${user?.email ?? 'Google'} dejará de estar registrada en esta app. Tu cuenta de Google no se toca. Puede que Google te pida volver a elegir la cuenta para confirmarlo.`,
+                  confirmLabel: 'Eliminar cuenta',
+                  danger: true,
+                }))
+              )
+                return;
+              if (!(await confirm({ title: '¿Seguro?', message: 'Esta acción no se puede deshacer.', confirmLabel: 'Eliminar definitivamente', danger: true })))
+                return;
+              setDeleting(true);
+              try {
+                await deleteAccount();
+                toast('Cuenta eliminada');
+              } catch (e) {
+                console.error(e);
+                toast('No se pudo eliminar la cuenta. Tus datos ya se borraron; vuelve a intentarlo o cierra sesión.');
+              } finally {
+                setDeleting(false);
+              }
+            }}
+          >
+            <Icon name="logout" /> Eliminar mi cuenta
+          </button>
         )}
       </section>
       <p className="center small muted">Diario de Migrañas · v1.0 · Esta app no sustituye el consejo médico.</p>

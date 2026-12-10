@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useApp } from '../lib/AppData';
 import { addDays, dayKey, formatDate, parseDayKey } from '../lib/dates';
 import { fmt1, lastDays, summarize, type Range } from '../lib/stats';
-import { attacksCsv, downloadBlob, shareOrDownload } from '../lib/exporters';
+import { attacksCsv, downloadBlob, emailReport, shareOrDownload } from '../lib/exporters';
 import { SectionTitle } from '../components/SectionTitle';
 import { TopBar } from '../components/TopBar';
 import { Icon } from '../components/Icon';
@@ -29,6 +29,28 @@ export function ReportPage() {
   const range: Range =
     preset === 'custom' ? { from: parseDayKey(from), to: addDays(parseDayKey(to), 1) } : lastDays(preset);
   const s = summarize(attacks, settings, range);
+
+  const sendEmail = async () => {
+    setBusy(true);
+    try {
+      const { buildReport, reportFileName } = await import('../lib/report');
+      const doc = buildReport({ attacks, days, settings, range, includeDetail: detail, includeNotes: notes });
+      const name = reportFileName(settings, range);
+      const who = settings.patientName || 'la paciente';
+      const how = await emailReport(doc.output('blob'), name, {
+        to: settings.doctorEmail || undefined,
+        subject: `Informe de migrañas de ${who} (${formatDate(range.from)} – ${formatDate(addDays(range.to, -1))})`,
+        body: `${settings.doctorName ? `Hola, ${settings.doctorName}:` : 'Hola:'}\n\nTe envío el informe de mi diario de migrañas en PDF.\n\nUn saludo,\n${settings.patientName || ''}`,
+      });
+      if (how === 'shared' && settings.doctorEmail) toast(`Correo del médico copiado: ${settings.doctorEmail}`);
+      if (how === 'mailto') toast('PDF descargado: adjúntalo al correo que se ha abierto.');
+    } catch (e) {
+      console.error(e);
+      toast('No se pudo preparar el correo.');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const make = async (share: boolean) => {
     setBusy(true);
@@ -120,6 +142,18 @@ export function ReportPage() {
       <button className="btn primary big block" disabled={busy} onClick={() => make(true)}>
         <Icon name="share" /> {busy ? 'Creando PDF…' : 'Crear y compartir PDF'}
       </button>
+      <button className="btn tonal big block" disabled={busy} onClick={sendEmail}>
+        <Icon name="mail" /> Enviar por correo
+      </button>
+      {settings.doctorEmail ? (
+        <p className="small muted center" style={{ margin: '-4px 0 0' }}>
+          Para: {settings.doctorEmail}
+        </p>
+      ) : (
+        <p className="small muted center" style={{ margin: '-4px 0 0' }}>
+          Consejo: guarda el correo de tu médico en <Link to="/ajustes">Ajustes</Link>.
+        </p>
+      )}
       <button className="btn block" disabled={busy} onClick={() => make(false)}>
         <Icon name="download" /> Descargar PDF
       </button>

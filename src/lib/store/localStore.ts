@@ -54,6 +54,7 @@ export function createLocalStore(): DataStore {
     deleteAttack: (id) => commit({ ...data, attacks: data.attacks.filter((x) => x.id !== id) }),
     saveDay: (d) => commit({ ...data, days: [...data.days.filter((x) => x.date !== d.date), d] }),
     saveSettings: (s) => commit({ ...data, settings: s }),
+    deleteAll: async () => commit({ attacks: [], days: [], settings: null }),
     importBackup: async (b: BackupFile) => {
       const attacks = new Map(data.attacks.map((a) => [a.id, a]));
       b.attacks.forEach((a) => attacks.set(a.id, a));

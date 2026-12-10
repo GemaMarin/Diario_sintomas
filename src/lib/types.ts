@@ -87,6 +87,8 @@ export interface Settings {
   patientName: string;
   birthYear?: string;
   doctorName?: string;
+  /** Correo del médico, para enviarle el informe. */
+  doctorEmail?: string;
   customTriggers: string[];
   customSymptoms: string[];
   customReliefs: string[];

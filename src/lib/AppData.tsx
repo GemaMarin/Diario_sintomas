@@ -2,6 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import {
   GoogleAuthProvider,
   onAuthStateChanged,
+  deleteUser,
+  reauthenticateWithPopup,
   signInWithPopup,
   signInWithRedirect,
   signOut as fbSignOut,
@@ -30,6 +32,10 @@ interface AppDataValue {
   saveDay: (d: DayLog) => void;
   updateSettings: (patch: Partial<Settings>) => void;
   importBackup: (b: BackupFile) => Promise<void>;
+  /** Borra todos los datos (episodios, días y ajustes). */
+  deleteAllData: () => Promise<void>;
+  /** Borra todos los datos y la cuenta de inicio de sesión. */
+  deleteAccount: () => Promise<void>;
   toast: (msg: string) => void;
   toastMsg: string | null;
 }
@@ -168,6 +174,25 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     updateSettings: (patch) => store?.saveSettings({ ...settings, ...patch }),
     importBackup: async (b) => {
       if (store) await store.importBackup(b);
+    },
+    deleteAllData: async () => {
+      if (store) await store.deleteAll();
+      localStorage.removeItem('tema');
+    },
+    deleteAccount: async () => {
+      const u = auth?.currentUser;
+      if (store) await store.deleteAll();
+      localStorage.removeItem('tema');
+      if (!u) return;
+      try {
+        await deleteUser(u);
+      } catch (e) {
+        // Google pide haber entrado hace poco para borrar la cuenta.
+        if ((e as { code?: string }).code === 'auth/requires-recent-login') {
+          await reauthenticateWithPopup(u, new GoogleAuthProvider());
+          await deleteUser(u);
+        } else throw e;
+      }
     },
     toast,
     toastMsg,

@@ -17,6 +17,8 @@ export interface DataStore {
   saveDay(d: DayLog): void;
   saveSettings(s: Settings): void;
   importBackup(b: BackupFile): Promise<void>;
+  /** Borra todos los episodios, registros diarios y ajustes. */
+  deleteAll(): Promise<void>;
 }
 
 export type ErrorHandler = (message: string) => void;
