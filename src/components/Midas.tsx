@@ -7,8 +7,8 @@ import { SectionTitle } from './SectionTitle';
 
 /** Preguntas del cuestionario MIDAS (Stewart y Lipton), referidas a los últimos 3 meses. */
 export const MIDAS_QUESTIONS = [
-  { q: '¿Cuántos días faltaste al trabajo o a clase por el dolor de cabeza?', hint: 'Si no trabajas ni estudias, pon 0.' },
-  { q: '¿Cuántos días rendiste la mitad o menos en el trabajo o en clase?', hint: 'Sin contar los días de la pregunta anterior.' },
+  { q: '¿Cuántos días faltaste al trabajo por el dolor de cabeza?', hint: '' },
+  { q: '¿Cuántos días fuiste a trabajar pero rendiste la mitad o menos?', hint: 'Sin contar los días de la pregunta anterior.' },
   { q: '¿Cuántos días no pudiste hacer las tareas de casa?', hint: '' },
   { q: '¿Cuántos días hiciste la mitad o menos de las tareas de casa?', hint: 'Sin contar los días de la pregunta anterior.' },
   { q: '¿Cuántos días te perdiste planes familiares, sociales o de ocio?', hint: '' },

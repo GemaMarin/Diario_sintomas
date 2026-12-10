@@ -271,8 +271,8 @@ export function buildReport(o: ReportOptions): jsPDF {
     const ab = midasAB(attacks, midas.date);
     heading('Cuestionario MIDAS (últimos 3 meses)');
     const qs = [
-      'Días de ausencia al trabajo / estudios',
-      'Días con rendimiento laboral o escolar reducido a la mitad o menos',
+      'Días de ausencia al trabajo',
+      'Días con rendimiento laboral reducido a la mitad o menos',
       'Días sin poder hacer las tareas domésticas',
       'Días con tareas domésticas reducidas a la mitad o menos',
       'Días sin actividades familiares, sociales o de ocio',
