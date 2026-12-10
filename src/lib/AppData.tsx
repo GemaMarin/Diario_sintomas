@@ -117,6 +117,14 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const settings = useMemo<Settings>(() => ({ ...DEFAULT_SETTINGS, ...(settingsRaw ?? {}) }), [settingsRaw]);
   const ongoing = useMemo(() => attacks.find((a) => !a.endedAt) ?? null, [attacks]);
 
+  // Apariencia clara u oscura (clara por defecto). Se recuerda en el dispositivo
+  // para aplicarla al abrir, antes de que lleguen los ajustes de la nube.
+  const savedTheme = settingsRaw?.theme;
+  useEffect(() => {
+    if (settingsRaw == null) return;
+    applyTheme(savedTheme ?? 'light');
+  }, [settingsRaw, savedTheme]);
+
   // Tamaño de letra global
   useEffect(() => {
     document.documentElement.style.fontSize = `${settings.fontScale * 100}%`;
@@ -200,4 +208,14 @@ export function emptyAttack(startedAt = new Date()): Attack {
     createdAt: now,
     updatedAt: now,
   };
+}
+
+export function applyTheme(theme: 'light' | 'dark') {
+  document.documentElement.dataset.theme = theme;
+  try {
+    localStorage.setItem('tema', theme);
+  } catch {
+    /* sin almacenamiento: no pasa nada */
+  }
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#141218' : '#fdf7ff');
 }

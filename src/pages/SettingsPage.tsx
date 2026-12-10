@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useApp } from '../lib/AppData';
+import { applyTheme, useApp } from '../lib/AppData';
 import { MED_KIND_LABEL, RELIEFS, SYMPTOMS, TRIGGERS, UNKNOWN_TRIGGER, type Option } from '../lib/catalog';
 import { dayKey } from '../lib/dates';
 import { attacksCsv, downloadBlob, makeBackup, parseBackup } from '../lib/exporters';
@@ -83,8 +83,19 @@ export function SettingsPage() {
       <section className="card stack">
         <SectionTitle emoji="🎨" tone="peach" title="Preferencias" />
         <div className="stack" style={{ gap: 6 }}>
+          <span className="small muted">Apariencia</span>
+          <div className="seg no-check" role="group" aria-label="Apariencia">
+            <button aria-pressed={(settings.theme ?? 'light') === 'light'} onClick={() => (applyTheme('light'), updateSettings({ theme: 'light' }))}>
+              ☀️ Claro
+            </button>
+            <button aria-pressed={settings.theme === 'dark'} onClick={() => (applyTheme('dark'), updateSettings({ theme: 'dark' }))}>
+              🌙 Oscuro
+            </button>
+          </div>
+        </div>
+        <div className="stack" style={{ gap: 6 }}>
           <span className="small muted">Tamaño de la letra</span>
-          <div className="seg" role="group">
+          <div className="seg no-check period-seg" role="group" aria-label="Tamaño de la letra">
             {([1, 1.15, 1.3] as Settings['fontScale'][]).map((f, i) => (
               <button key={f} aria-pressed={settings.fontScale === f} onClick={() => updateSettings({ fontScale: f })} style={{ fontSize: `${0.9 + i * 0.15}rem` }}>
                 {['Normal', 'Grande', 'Muy grande'][i]}

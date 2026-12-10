@@ -47,7 +47,7 @@ export function StatsPage() {
   return (
     <div className="stack">
       <TopBar title="Análisis" />
-      <div className="seg" role="group" aria-label="Periodo">
+      <div className="seg no-check period-seg" role="group" aria-label="Periodo">
         {PERIODS.map((x) => (
           <button key={x.days} aria-pressed={p === x.days} onClick={() => setP(x.days)}>
             {x.label}
@@ -59,26 +59,31 @@ export function StatsPage() {
 
       <div className="tiles">
         <div className="tile">
+          <span className="tile-emoji tone-peach" aria-hidden>📋</span>
           <div className="label">Episodios</div>
           <div className="value">{s.count}</div>
           <div className="sub">migrañas: {s.migraineCount}</div>
         </div>
         <div className="tile">
+          <span className="tile-emoji tone-rose" aria-hidden>🤕</span>
           <div className="label">Días con dolor</div>
           <div className="value">{s.headacheDays}</div>
           <div className="sub">{fmt1(s.headacheDaysPerMonth)} al mes</div>
         </div>
         <div className="tile">
+          <span className="tile-emoji tone-lavender" aria-hidden>💊</span>
           <div className="label">Días con medicación</div>
           <div className="value">{s.medDays}</div>
           <div className="sub">{fmt1(s.medDaysPerMonth)} al mes</div>
         </div>
         <div className="tile">
+          <span className="tile-emoji tone-butter" aria-hidden>🌡️</span>
           <div className="label">Intensidad media</div>
           <div className="value">{fmt1(s.avgIntensity)}</div>
           <div className="sub">de 10</div>
         </div>
         <div className="tile">
+          <span className="tile-emoji tone-sky" aria-hidden>⏱️</span>
           <div className="label">Duración media</div>
           <div className="value" style={{ fontSize: '1.25rem' }}>
             {s.avgDuration != null ? formatDuration(s.avgDuration) : '—'}
@@ -86,6 +91,7 @@ export function StatsPage() {
           <div className="sub">máx. {s.maxDuration != null ? formatDuration(s.maxDuration) : '—'}</div>
         </div>
         <div className="tile">
+          <span className="tile-emoji tone-mint" aria-hidden>🛌</span>
           <div className="label">Días muy limitada</div>
           <div className="value">{s.disablingDays}</div>
           <div className="sub">cama o dejó actividades</div>
@@ -94,7 +100,7 @@ export function StatsPage() {
 
       {rec.total > 0 && (
         <p className="small muted center record-line">
-          De {rec.total} días: <b>{rec.painDays}</b> con dolor · <b>{rec.noPain}</b> sin dolor ✅
+          De {rec.total} {rec.total === 1 ? 'día' : 'días'}: <b>{rec.painDays}</b> con dolor · <b>{rec.noPain}</b> sin dolor ✅
           {rec.unrecorded > 0 && (
             <>
               {' '}

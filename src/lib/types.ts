@@ -94,6 +94,8 @@ export interface Settings {
   hidden: string[]; // ids de opciones predeterminadas ocultadas
   weatherEnabled: boolean;
   fontScale: 1 | 1.15 | 1.3;
+  /** Apariencia: clara (por defecto) u oscura. */
+  theme?: 'light' | 'dark';
   /** Respuestas del cuestionario MIDAS, la más reciente al final. */
   midas?: MidasResult[];
 }
