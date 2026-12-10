@@ -527,3 +527,34 @@ table.data td.num, table.data th.num { text-align: right; font-variant-numeric: 
 .missing-days .md-day { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .missing-days .md-actions { flex-shrink: 0; gap: 6px; }
 .missing-days .btn.small-btn { min-width: 60px; padding: 8px 14px; }
+
+/* ---------- Informe: pasos claros ---------- */
+.step-head { display: flex; align-items: center; gap: 12px; }
+.step-head h2 { margin: 0; }
+.step-num { width: 32px; height: 32px; border-radius: 50%; background: var(--md-primary); color: var(--md-on-primary); display: grid; place-items: center; font-weight: 700; flex-shrink: 0; }
+.period-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.period-opt { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 92px; padding: 14px 8px; border-radius: 20px; border: 2px solid var(--md-outline-variant); background: var(--card); color: var(--md-on-surface); font: inherit; cursor: pointer; transition: border-color 0.15s, background 0.15s, transform 0.15s; }
+.period-opt:active { transform: scale(0.97); }
+.period-opt .po-emoji { font-size: 1.6rem; line-height: 1; }
+.period-opt .po-label { font-weight: 600; font-size: 1.0625rem; }
+.period-opt .po-rec { font-size: 0.6875rem; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--tone-mint); color: var(--tone-mint-ink); }
+.period-opt[aria-pressed='true'] { border-color: var(--md-primary); background: var(--md-secondary-container); color: var(--md-on-secondary-container); box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-primary) 25%, transparent); }
+.period-opt[aria-pressed='true']::after { content: '✓'; position: absolute; top: 8px; right: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--md-primary); color: var(--md-on-primary); font-size: 0.8rem; font-weight: 700; display: grid; place-items: center; }
+.report-page .btn.ghost[aria-pressed='true'] { background: var(--md-secondary-container); }
+.period-summary { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 16px; background: var(--tone-sky); color: var(--tone-sky-ink); }
+.period-summary .ps-dates { font-weight: 600; }
+.period-summary .ps-count { font-size: 0.875rem; }
+.action-card { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 14px 16px; border-radius: 20px; border: 1.5px solid var(--md-outline-variant); background: var(--card); color: var(--md-on-surface); font: inherit; cursor: pointer; min-height: 72px; transition: transform 0.15s, border-color 0.15s; }
+.action-card:hover { border-color: var(--md-primary); }
+.action-card:active { transform: scale(0.98); }
+.action-card:disabled { opacity: 0.6; cursor: progress; }
+.action-card .ac-icon { width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; flex-shrink: 0; background: var(--tone-lavender); color: var(--tone-lavender-ink); }
+.action-card .ac-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.action-card strong { font-size: 1.0625rem; font-weight: 600; }
+.action-card small { font-size: 0.8125rem; color: var(--md-on-surface-variant); overflow-wrap: anywhere; }
+.action-card > svg:last-child { color: var(--md-on-surface-variant); flex-shrink: 0; }
+.action-card.primary { border: 0; background: linear-gradient(135deg, #6a4bd6 0%, #8b5cf6 60%, #c06bd8 100%); color: #fff; box-shadow: var(--elev-2); }
+.action-card.primary small, .action-card.primary > svg:last-child { color: rgba(255, 255, 255, 0.9); }
+.action-card.primary .ac-icon { background: rgba(255, 255, 255, 0.2); color: #fff; }
+.more-options summary { cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 8px; list-style: none; }
+.more-options summary::-webkit-details-marker { display: none; }

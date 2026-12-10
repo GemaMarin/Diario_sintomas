@@ -2,19 +2,17 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../lib/AppData';
 import { addDays, dayKey, formatDate, parseDayKey } from '../lib/dates';
-import { fmt1, lastDays, summarize, type Range } from '../lib/stats';
+import { lastDays, summarize, type Range } from '../lib/stats';
 import { attacksCsv, downloadBlob, emailReport, shareOrDownload } from '../lib/exporters';
-import { SectionTitle } from '../components/SectionTitle';
 import { TopBar } from '../components/TopBar';
 import { Icon } from '../components/Icon';
 import { MidasCard } from '../components/Midas';
-import { StatStrip } from '../components/StatStrip';
 
 const PRESETS = [
-  { days: 30, label: '1 mes' },
-  { days: 91, label: '3 meses' },
-  { days: 182, label: '6 meses' },
-  { days: 365, label: '1 año' },
+  { days: 30, label: 'Último mes', emoji: '🌱' },
+  { days: 91, label: '3 meses', emoji: '🌿', recommended: true },
+  { days: 182, label: '6 meses', emoji: '🌳' },
+  { days: 365, label: '1 año', emoji: '📆' },
 ];
 
 export function ReportPage() {
@@ -70,35 +68,38 @@ export function ReportPage() {
     }
   };
 
+  const n = s.count;
+  const busyLabel = busy ? 'Preparando el PDF…' : null;
+
   return (
-    <div className="stack">
+    <div className="stack report-page">
       <TopBar title="Informe para el médico" />
-      <p className="muted">
-        Genera un PDF con el resumen, la evolución, la medicación y el detalle de cada episodio para enseñarlo en la consulta o
-        enviarlo por WhatsApp o correo.
+      <p className="muted" style={{ marginTop: -8 }}>
+        Elige un periodo y comparte o descarga el informe en PDF.
       </p>
 
-      {!settings.patientName && (
-        <div className="banner">
-          <Icon name="info" size={20} />
-          <span>
-            Consejo: pon tu nombre en <Link to="/ajustes">Ajustes</Link> para que aparezca en el informe.
-          </span>
-        </div>
-      )}
-
+      {/* Paso 1: periodo */}
       <section className="card stack">
-        <SectionTitle emoji="🗓️" tone="sky" title="Periodo" />
-        <div className="chips">
+        <div className="step-head">
+          <span className="step-num" aria-hidden>
+            1
+          </span>
+          <h2>Elige el periodo</h2>
+        </div>
+        <div className="period-grid" role="group" aria-label="Periodo del informe">
           {PRESETS.map((p) => (
-            <button key={p.days} className="chip" aria-pressed={preset === p.days} onClick={() => setPreset(p.days)}>
-              {p.label}
+            <button key={p.days} className="period-opt" aria-pressed={preset === p.days} onClick={() => setPreset(p.days)}>
+              <span className="po-emoji" aria-hidden>
+                {p.emoji}
+              </span>
+              <span className="po-label">{p.label}</span>
+              {p.recommended && <span className="po-rec">Recomendado</span>}
             </button>
           ))}
-          <button className="chip" aria-pressed={preset === 'custom'} onClick={() => setPreset('custom')}>
-            Elegir fechas
-          </button>
         </div>
+        <button className="btn ghost block" aria-pressed={preset === 'custom'} onClick={() => setPreset('custom')}>
+          <Icon name="event" size={20} /> Elegir otras fechas
+        </button>
         {preset === 'custom' && (
           <div className="row">
             <label className="field" style={{ flex: 1 }}>
@@ -111,58 +112,99 @@ export function ReportPage() {
             </label>
           </div>
         )}
-        <p className="small muted">
-          {formatDate(range.from)} – {formatDate(addDays(range.to, -1))}
-        </p>
-        <label className="switch">
-          <input type="checkbox" checked={detail} onChange={(e) => setDetail(e.target.checked)} />
-          Incluir la lista detallada de episodios
-        </label>
-        {detail && (
-          <label className="switch">
-            <input type="checkbox" checked={notes} onChange={(e) => setNotes(e.target.checked)} />
-            Incluir mis notas
-          </label>
+        <div className="period-summary" aria-live="polite">
+          <span className="ps-dates">
+            🗓️ Del {formatDate(range.from)} al {formatDate(addDays(range.to, -1))}
+          </span>
+          <span className="ps-count">
+            {n === 0 ? (
+              'No hay migrañas apuntadas en estas fechas'
+            ) : (
+              <>
+                Incluye <b>{n}</b> {n === 1 ? 'migraña' : 'migrañas'} · <b>{s.headacheDays}</b> {s.headacheDays === 1 ? 'día' : 'días'} con dolor
+              </>
+            )}
+          </span>
+        </div>
+      </section>
+
+      {/* Paso 2: qué hacer */}
+      <section className="card stack">
+        <div className="step-head">
+          <span className="step-num" aria-hidden>
+            2
+          </span>
+          <h2>¿Qué quieres hacer?</h2>
+        </div>
+        <button className="action-card primary" disabled={busy} onClick={() => make(true)}>
+          <span className="ac-icon" aria-hidden>
+            <Icon name="share" />
+          </span>
+          <span className="ac-text">
+            <strong>{busyLabel ?? 'Compartir el informe'}</strong>
+            <small>Por WhatsApp, correo u otra app</small>
+          </span>
+          <Icon name="chevronRight" />
+        </button>
+        <button className="action-card" disabled={busy} onClick={sendEmail}>
+          <span className="ac-icon tone-sky" aria-hidden>
+            <Icon name="mail" />
+          </span>
+          <span className="ac-text">
+            <strong>Enviar a mi médico</strong>
+            <small>{settings.doctorEmail ? `Por correo a ${settings.doctorEmail}` : 'Por correo electrónico'}</small>
+          </span>
+          <Icon name="chevronRight" />
+        </button>
+        <button className="action-card" disabled={busy} onClick={() => make(false)}>
+          <span className="ac-icon tone-mint" aria-hidden>
+            <Icon name="download" />
+          </span>
+          <span className="ac-text">
+            <strong>Descargar el PDF</strong>
+            <small>Se guarda en el móvil o en el ordenador</small>
+          </span>
+          <Icon name="chevronRight" />
+        </button>
+        {(!settings.patientName || !settings.doctorEmail) && (
+          <p className="small muted" style={{ margin: 0 }}>
+            💡 En <Link to="/ajustes">Ajustes</Link> puedes poner{' '}
+            {!settings.patientName && !settings.doctorEmail
+              ? 'tu nombre y el correo de tu médico'
+              : !settings.patientName
+                ? 'tu nombre para que salga en el informe'
+                : 'el correo de tu médico para enviárselo más rápido'}
+            .
+          </p>
         )}
       </section>
 
-      <section className="stack" style={{ gap: 8 }}>
-        <h2>Vista previa</h2>
-        <StatStrip
-          items={[
-            { emoji: '📋', tone: 'peach', label: 'Episodios', value: s.count },
-            { emoji: '🤕', tone: 'rose', label: 'Días con dolor', value: s.headacheDays, sub: `${fmt1(s.headacheDaysPerMonth)} al mes` },
-            { emoji: '💊', tone: 'lavender', label: 'Días con medicación', value: s.medDays, sub: `${fmt1(s.medDaysPerMonth)} al mes` },
-          ]}
-        />
-      </section>
+      <details className="card more-options">
+        <summary>
+          <Icon name="settings" size={20} /> Más opciones
+        </summary>
+        <div className="stack" style={{ marginTop: 12 }}>
+          <label className="switch">
+            <input type="checkbox" checked={detail} onChange={(e) => setDetail(e.target.checked)} />
+            Incluir la lista de cada migraña
+          </label>
+          {detail && (
+            <label className="switch">
+              <input type="checkbox" checked={notes} onChange={(e) => setNotes(e.target.checked)} />
+              Incluir mis notas
+            </label>
+          )}
+          <button
+            className="btn block"
+            onClick={() => downloadBlob(attacksCsv(s.attacks), `migranas_${dayKey(range.from)}_${dayKey(addDays(range.to, -1))}.csv`)}
+          >
+            <Icon name="table" /> Descargar en Excel (CSV)
+          </button>
+        </div>
+      </details>
 
+      <h2 style={{ marginTop: 8 }}>Antes de ir a la consulta</h2>
       <MidasCard />
-
-      <button className="btn primary big block" disabled={busy} onClick={() => make(true)}>
-        <Icon name="share" /> {busy ? 'Creando PDF…' : 'Crear y compartir PDF'}
-      </button>
-      <button className="btn tonal big block" disabled={busy} onClick={sendEmail}>
-        <Icon name="mail" /> Enviar por correo
-      </button>
-      {settings.doctorEmail ? (
-        <p className="small muted center" style={{ margin: '-4px 0 0' }}>
-          Para: {settings.doctorEmail}
-        </p>
-      ) : (
-        <p className="small muted center" style={{ margin: '-4px 0 0' }}>
-          Consejo: guarda el correo de tu médico en <Link to="/ajustes">Ajustes</Link>.
-        </p>
-      )}
-      <button className="btn block" disabled={busy} onClick={() => make(false)}>
-        <Icon name="download" /> Descargar PDF
-      </button>
-      <button
-        className="btn ghost block"
-        onClick={() => downloadBlob(attacksCsv(s.attacks), `migranas_${dayKey(range.from)}_${dayKey(addDays(range.to, -1))}.csv`)}
-      >
-        <Icon name="table" /> Exportar a Excel (CSV)
-      </button>
     </div>
   );
 }
