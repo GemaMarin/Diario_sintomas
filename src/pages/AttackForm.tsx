@@ -13,6 +13,7 @@ import {
   RELIEFS,
   SYMPTOMS,
   TRIGGERS,
+  UNKNOWN_TRIGGER,
   labelOf,
   type Option,
 } from '../lib/catalog';
@@ -386,6 +387,7 @@ function StepTriggers({
   const dp = a.weather?.pressureChange24h;
   if (dp != null && Math.abs(dp) >= 6) suggestions.push({ id: 'weather', why: `la presión cambió ${dp > 0 ? '+' : ''}${dp} hPa en 24 h` });
   const pending = suggestions.filter((s) => !a.triggers.includes(s.id));
+  const unknown = a.triggers.includes(UNKNOWN_TRIGGER);
 
   return (
     <section className="card stack">
@@ -398,7 +400,7 @@ function StepTriggers({
             <button
               key={s.id}
               className="chip suggest"
-              onClick={() => set({ triggers: [...a.triggers, s.id] })}
+              onClick={() => set({ triggers: [...a.triggers.filter((t) => t !== UNKNOWN_TRIGGER), s.id] })}
               style={{ justifyContent: 'flex-start', textAlign: 'left' }}
             >
               <Icon name="add" size={18} /> {labelOf('trigger', s.id)} <span className="small" style={{ fontWeight: 400 }}>({s.why})</span>
@@ -406,9 +408,22 @@ function StepTriggers({
           ))}
         </div>
       )}
+      <button
+        type="button"
+        className={`unknown-btn${unknown ? ' on' : ''}`}
+        aria-pressed={unknown}
+        onClick={() => set({ triggers: unknown ? [] : [UNKNOWN_TRIGGER] })}
+      >
+        <span className="bubble butter" aria-hidden="true">🤷‍♀️</span>
+        <span>
+          <b>No lo sé</b>
+          <span className="small muted">No se me ocurre qué pudo ser</span>
+        </span>
+        {unknown && <Icon name="checkCircle" size={24} />}
+      </button>
       <ChipSelect
-        options={visible(TRIGGERS, 'trigger')}
-        value={a.triggers}
+        options={visible(TRIGGERS, 'trigger').filter((o) => o.id !== UNKNOWN_TRIGGER)}
+        value={a.triggers.filter((t) => t !== UNKNOWN_TRIGGER)}
         onChange={(v) => set({ triggers: v })}
         custom={settings.customTriggers}
         onAddCustom={(t) =>

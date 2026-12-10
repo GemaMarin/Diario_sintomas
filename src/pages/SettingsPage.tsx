@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../lib/AppData';
-import { MED_KIND_LABEL, RELIEFS, SYMPTOMS, TRIGGERS, type Option } from '../lib/catalog';
+import { MED_KIND_LABEL, RELIEFS, SYMPTOMS, TRIGGERS, UNKNOWN_TRIGGER, type Option } from '../lib/catalog';
 import { dayKey } from '../lib/dates';
 import { attacksCsv, downloadBlob, makeBackup, parseBackup } from '../lib/exporters';
 import { SectionTitle } from '../components/SectionTitle';
@@ -105,7 +105,7 @@ export function SettingsPage() {
         )}
       </section>
 
-      <ListEditor title="Desencadenantes" listKey="trigger" defaults={TRIGGERS} custom={settings.customTriggers} field="customTriggers" />
+      <ListEditor title="Desencadenantes" listKey="trigger" defaults={TRIGGERS.filter((o) => o.id !== UNKNOWN_TRIGGER)} custom={settings.customTriggers} field="customTriggers" />
       <ListEditor title="Síntomas" listKey="symptom" defaults={SYMPTOMS} custom={settings.customSymptoms} field="customSymptoms" />
       <ListEditor title="Qué ayuda" listKey="relief" defaults={RELIEFS} custom={settings.customReliefs} field="customReliefs" />
 

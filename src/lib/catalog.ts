@@ -75,7 +75,11 @@ export const SYMPTOMS: Option[] = [
   { id: 'diarrhea', label: 'Molestias de estómago', icon: '🫄' },
 ];
 
+/** Opción especial «No lo sé»: excluye al resto y no cuenta como desencadenante en las estadísticas. */
+export const UNKNOWN_TRIGGER = 'unknown';
+
 export const TRIGGERS: Option[] = [
+  { id: UNKNOWN_TRIGGER, label: 'No lo sé', icon: '🤷‍♀️' },
   { id: 'sleep_less', label: 'Dormir poco', icon: '😴' },
   { id: 'sleep_more', label: 'Dormir demasiado', icon: '🛌' },
   { id: 'stress', label: 'Estrés / nervios', icon: '😣' },

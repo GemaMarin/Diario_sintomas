@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useApp } from '../lib/AppData';
+import { UNKNOWN_TRIGGER } from '../lib/catalog';
 import { formatDuration, formatMonth, formatMonthShort, WEEKDAYS } from '../lib/dates';
 import {
   byDayPart,
@@ -32,6 +33,7 @@ export function StatsPage() {
   const range = lastDays(p);
   const s = summarize(attacks, settings, range);
   const list = s.attacks;
+  const unknownCount = list.filter((a) => a.triggers.includes(UNKNOWN_TRIGGER)).length;
   const monthly = monthlyBuckets(attacks, settings, 12);
   const meds = medStats(list);
   const sleep = sleepInsight(attacks, days, range);
@@ -121,7 +123,16 @@ export function StatsPage() {
 
       <section className="card">
         <SectionTitle emoji="🔍" tone="butter" title="Posibles desencadenantes" />
-        <HBarList data={toData(countValues(list, 'triggers', 'trigger'))} total={list.length} empty="Aún no has marcado desencadenantes." />
+        <HBarList
+          data={toData(countValues(list, 'triggers', 'trigger').filter((t) => t.id !== UNKNOWN_TRIGGER))}
+          total={list.length}
+          empty="Aún no has marcado desencadenantes."
+        />
+        {unknownCount > 0 && (
+          <p className="small muted" style={{ marginTop: 12 }}>
+            🤷‍♀️ En {unknownCount} {unknownCount === 1 ? 'episodio' : 'episodios'} no sabías qué pudo provocarlo.
+          </p>
+        )}
       </section>
 
       <section className="card">

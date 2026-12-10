@@ -463,3 +463,10 @@ table.data td.num, table.data th.num { text-align: right; font-variant-numeric: 
 .empty-state .big-emoji { font-size: 3rem; }
 .stack > .section-title, .card.stack > .section-title { margin-bottom: 0; }
 .int-pill { display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 8px; border-radius: 14px; font-size: 0.9375rem; font-weight: 600; vertical-align: middle; }
+
+/* Botón «No lo sé» en desencadenantes */
+.unknown-btn { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 12px 16px; border-radius: 20px; border: 2px dashed var(--md-outline-variant); background: transparent; color: var(--md-on-surface); font: inherit; cursor: pointer; min-height: 64px; transition: background 0.15s, border-color 0.15s; }
+.unknown-btn > span:nth-child(2) { display: flex; flex-direction: column; flex: 1; gap: 2px; }
+.unknown-btn .bubble { flex: none; }
+.unknown-btn.on { border-style: solid; border-color: var(--md-primary); background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.unknown-btn.on svg { color: var(--md-primary); }

@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { effectLabel, impactLabel, kindLabel, labelOf } from './catalog';
+import { effectLabel, impactLabel, kindLabel, labelOf, UNKNOWN_TRIGGER } from './catalog';
 import { addDays, addMonths, dayKey, formatDate, formatDuration, formatMonth, formatTime, startOfMonth } from './dates';
 import {
   byDayPart,
@@ -255,6 +255,7 @@ export function buildReport(o: ReportOptions): jsPDF {
   const pct = (n: number) => (list.length ? ` (${Math.round((n / list.length) * 100)} %)` : '');
   const top = (rows: { label: string; count: number }[], n = 8) =>
     rows.slice(0, n).map((r) => `${r.label}: ${r.count}${pct(r.count)}`).join(' · ') || '—';
+  const unknownN = list.filter((a) => a.triggers.includes(UNKNOWN_TRIGGER)).length;
   heading('Características de los episodios');
   autoTable(doc, {
     ...tableBase,
@@ -262,7 +263,13 @@ export function buildReport(o: ReportOptions): jsPDF {
     theme: 'grid',
     columnStyles: { 0: { cellWidth: 42, fontStyle: 'bold' } },
     body: [
-      ['Posibles desencadenantes', top(countValues(list, 'triggers', 'trigger'))],
+      [
+        'Posibles desencadenantes',
+        [
+          top(countValues(list, 'triggers', 'trigger').filter((t) => t.id !== UNKNOWN_TRIGGER)),
+          ...(unknownN ? [`Causa desconocida: ${unknownN}${pct(unknownN)}`] : []),
+        ].join(' · '),
+      ],
       ['Síntomas', top(countValues(list, 'symptoms', 'symptom'))],
       ['Localización', top(countValues(list, 'locations', 'zone'))],
       ['Tipo de dolor', top(countValues(list, 'painTypes', 'pain'))],
