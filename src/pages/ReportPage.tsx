@@ -9,10 +9,10 @@ import { Icon } from '../components/Icon';
 import { MidasCard } from '../components/Midas';
 
 const PRESETS = [
-  { days: 30, label: 'Último mes', emoji: '🌱' },
-  { days: 91, label: '3 meses', emoji: '🌿', recommended: true },
-  { days: 182, label: '6 meses', emoji: '🌳' },
-  { days: 365, label: '1 año', emoji: '📆' },
+  { days: 30, num: '1', unit: 'mes', label: 'Último mes' },
+  { days: 91, num: '3', unit: 'meses', label: 'Últimos 3 meses', recommended: true },
+  { days: 182, num: '6', unit: 'meses', label: 'Últimos 6 meses' },
+  { days: 365, num: '12', unit: 'meses', label: 'Último año' },
 ];
 
 export function ReportPage() {
@@ -88,11 +88,11 @@ export function ReportPage() {
         </div>
         <div className="period-grid" role="group" aria-label="Periodo del informe">
           {PRESETS.map((p) => (
-            <button key={p.days} className="period-opt" aria-pressed={preset === p.days} onClick={() => setPreset(p.days)}>
-              <span className="po-emoji" aria-hidden>
-                {p.emoji}
+            <button key={p.days} className="period-opt" aria-label={p.label} aria-pressed={preset === p.days} onClick={() => setPreset(p.days)}>
+              <span className="po-num" aria-hidden>
+                {p.num}
               </span>
-              <span className="po-label">{p.label}</span>
+              <span className="po-label">{p.unit}</span>
               {p.recommended && <span className="po-rec">Recomendado</span>}
             </button>
           ))}

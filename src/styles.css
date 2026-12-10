@@ -535,8 +535,8 @@ table.data td.num, table.data th.num { text-align: right; font-variant-numeric: 
 .period-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .period-opt { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 92px; padding: 14px 8px; border-radius: 20px; border: 2px solid var(--md-outline-variant); background: var(--card); color: var(--md-on-surface); font: inherit; cursor: pointer; transition: border-color 0.15s, background 0.15s, transform 0.15s; }
 .period-opt:active { transform: scale(0.97); }
-.period-opt .po-emoji { font-size: 1.6rem; line-height: 1; }
-.period-opt .po-label { font-weight: 600; font-size: 1.0625rem; }
+.period-opt .po-num { font-size: 2rem; font-weight: 700; line-height: 1; color: var(--md-primary); font-variant-numeric: tabular-nums; }
+.period-opt .po-label { font-weight: 600; font-size: 0.9375rem; }
 .period-opt .po-rec { font-size: 0.6875rem; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--tone-mint); color: var(--tone-mint-ink); }
 .period-opt[aria-pressed='true'] { border-color: var(--md-primary); background: var(--md-secondary-container); color: var(--md-on-secondary-container); box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-primary) 25%, transparent); }
 .period-opt[aria-pressed='true']::after { content: '✓'; position: absolute; top: 8px; right: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--md-primary); color: var(--md-on-primary); font-size: 0.8rem; font-weight: 700; display: grid; place-items: center; }
